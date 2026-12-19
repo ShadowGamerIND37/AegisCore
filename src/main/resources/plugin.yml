@@ -1,0 +1,119 @@
+name: AegisCore
+version: 1.4.6
+main: io.github.shadowgamerind.aegiscore.AegisCore
+api-version: '1.21'
+author: ShadowGamerIND
+description: Configurable SMP server utilities and gameplay controls
+
+commands:
+  smpsettings:
+    aliases: [settings]
+    description: Open AegisCore Settings GUI
+    usage: /<command>
+    permission: aegiscore.settings
+    permission-message: You don't have permission to use SMP Settings!
+
+  respawnall:
+    description: Respawn all players
+    usage: /<command>
+    permission: aegiscore.respawnall
+    permission-message: You don't have permission to respawn players!
+
+  itemlimit:
+    description: Manage item limits
+    usage: /<command> <add|remove|list> <material> [limit]
+    permission: aegiscore.itemlimit
+    permission-message: You don't have permission to manage item limits!
+
+  smpstart:
+    description: Start SMP with grace period
+    usage: /<command> [seconds]
+    permission: aegiscore.start
+    permission-message: You don't have permission to start SMP!
+
+  ritual:
+    description: Start a ritual
+    usage: /<command> <name> [seconds]
+    permission: aegiscore.ritual
+    permission-message: You don't have permission to start rituals!
+
+  ritualcrafts:
+    description: Manage ritual crafts
+    usage: /<command> <add|remove|list> <material> [seconds]
+    permission: aegiscore.ritualcrafts
+    permission-message: You don't have permission to manage ritual crafts!
+
+  enchantlimit:
+    description: Manage enchantment limits
+    usage: /<command> <add|remove|list> <enchantment> [limit]
+    permission: aegiscore.enchantlimit
+    permission-message: You don't have permission to manage enchantment limits!
+
+  # ADD THIS SECTION FOR KIT COMMAND:
+  smpkits:
+    description: Manage player kits
+    usage: /<command> <create|claim|view|edit|list> [name]
+    permission: aegiscore.kit.use
+    permission-message: You don't have permission to use kits!
+
+permissions:
+  aegiscore.*:
+    description: Gives access to all SMPCore commands
+    default: op
+    children:
+      aegiscore.settings: true
+      aegiscore.respawnall: true
+      aegiscore.itemlimit: true
+      aegiscore.start: true
+      aegiscore.ritual: true
+      aegiscore.ritualcrafts: true
+      aegiscore.enchantlimit: true
+      aegiscore.kit.use: true
+      aegiscore.kit.create: true
+      aegiscore.kit.edit: true
+      aegiscore.kit.list: true
+
+  aegiscore.settings:
+    description: Allows use of SMP Settings GUI
+    default: op
+
+  aegiscore.respawnall:
+    description: Allows respawning all players
+    default: op
+
+  aegiscore.itemlimit:
+    description: Allows managing item limits
+    default: op
+
+  aegiscore.start:
+    description: Allows starting SMP with grace period
+    default: op
+
+  aegiscore.ritual:
+    description: Allows starting rituals
+    default: op
+
+  aegiscore.ritualcrafts:
+    description: Allows managing ritual crafts
+    default: op
+
+  aegiscore.enchantlimit:
+    description: Allows managing enchantment limits
+    default: op
+
+  # ADD THESE KIT PERMISSIONS:
+  aegiscore.kit.use:
+    description: Allows use of kit commands
+    default: true
+
+  aegiscore.kit.create:
+    description: Allows creating kits
+    default: op
+
+  aegiscore.kit.edit:
+    description: Allows editing kits
+    default: op
+
+  aegiscore.kit.list:
+    description: Allows listing all kits
+    default: op

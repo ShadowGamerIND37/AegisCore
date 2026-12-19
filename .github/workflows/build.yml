@@ -1,0 +1,60 @@
+name: Build AegisCore
+
+on:
+  push:
+    branches: [main, 'arena/**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build plugin
+        shell: bash
+        run: |
+          set +e
+          mvn --batch-mode --no-transfer-progress clean package 2>&1 | tee build.log
+          result=${PIPESTATUS[0]}
+          if [ "$result" -ne 0 ]; then
+            echo "## Maven failure details" >> "$GITHUB_STEP_SUMMARY"
+            echo '```text' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 80 build.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            while IFS= read -r line; do echo "::error::$line"; done < <(tail -n 80 build.log)
+          fi
+          exit "$result"
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: AegisCore-build-diagnostics
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Upload plugin JAR
+        if: success()
+        uses: actions/upload-artifact@v5
+        with:
+          name: AegisCore
+          path: target/AegisCore-*.jar
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/AegisCore-*.jar
+          generate_release_notes: true
