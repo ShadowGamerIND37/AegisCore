@@ -521,7 +521,7 @@ public class SMPSettingsCommand implements CommandExecutor, Listener {
          String cooldownName = (String)this.awaitingCustomTime.remove(p.getUniqueId());
          String input = e.getMessage().trim();
          if (cooldownName.equals("__mace_limit__")) {
-            int parsedLimit;
+            final int parsedLimit;
             try {
                parsedLimit = Integer.parseInt(input);
             } catch (NumberFormatException var7) {
