@@ -31,11 +31,14 @@ public final class GraceListener implements Listener {
       graceActive = true;
       graceTimeLeft = seconds;
       activeBar = bar;
-      graceTask = Bukkit.getScheduler().runTaskTimer(AegisCore.get(), task -> {
+      graceTask = Bukkit.getScheduler().runTaskTimer(AegisCore.get(), () -> {
          if (!graceActive || graceTimeLeft <= 0) {
+            BukkitTask endingTask = graceTask;
             endGrace();
             Bukkit.broadcastMessage("§cGrace period has ended!");
-            task.cancel();
+            if (endingTask != null) {
+               endingTask.cancel();
+            }
             return;
          }
          if (activeBar != null) {

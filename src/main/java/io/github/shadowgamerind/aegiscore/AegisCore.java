@@ -44,6 +44,7 @@ import io.github.shadowgamerind.aegiscore.maces.MaceLimitListener;
 import io.github.shadowgamerind.aegiscore.maces.MaceManager;
 import io.github.shadowgamerind.aegiscore.rituals.RitualListener;
 import io.github.shadowgamerind.aegiscore.rituals.RitualManager;
+import io.github.shadowgamerind.aegiscore.rituals.RitualUtil;
 import org.bukkit.Difficulty;
 import org.bukkit.Material;
 import org.bukkit.World;
