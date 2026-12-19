@@ -24,8 +24,17 @@ jobs:
       - name: Build plugin
         shell: bash
         run: |
-          set -o pipefail
+          set +e
           mvn --batch-mode --no-transfer-progress clean package 2>&1 | tee build.log
+          result=${PIPESTATUS[0]}
+          if [ "$result" -ne 0 ]; then
+            echo "## Maven failure details" >> "$GITHUB_STEP_SUMMARY"
+            echo '```text' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 80 build.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            while IFS= read -r line; do echo "::error::$line"; done < <(tail -n 80 build.log)
+          fi
+          exit "$result"
       - name: Upload build diagnostics
         if: always()
         uses: actions/upload-artifact@v4
