@@ -13,7 +13,7 @@ A configurable Paper plugin with SMP utilities, kits, item and enchantment limit
 mvn clean package
 ```
 
-The plugin JAR is created at `target/AegisCore-1.4.3.jar`. The `paper-api` dependency is provided by the server and is not bundled.
+The plugin JAR is created at `target/AegisCore-1.4.4.jar`. The `paper-api` dependency is provided by the server and is not bundled.
 
 GitHub Actions also builds the plugin on pushes, pull requests, and manual runs. Download the `AegisCore` artifact from the completed workflow run's **Artifacts** section. Workflow artifacts are temporary (30-day retention).
 

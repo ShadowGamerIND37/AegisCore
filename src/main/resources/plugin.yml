@@ -1,5 +1,5 @@
 name: AegisCore
-version: 1.4.3
+version: 1.4.4
 main: io.github.shadowgamerind.aegiscore.AegisCore
 api-version: '1.21'
 author: ShadowGamerIND
@@ -7,7 +7,8 @@ description: Configurable SMP server utilities and gameplay controls
 
 commands:
   smpsettings:
-    description: Open SMP Settings GUI
+    aliases: [settings]
+    description: Open AegisCore Settings GUI
     usage: /<command>
     permission: aegiscore.settings
     permission-message: You don't have permission to use SMP Settings!

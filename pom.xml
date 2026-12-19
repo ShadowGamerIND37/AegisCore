@@ -5,7 +5,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>io.github.shadowgamerind</groupId>
   <artifactId>aegiscore</artifactId>
-  <version>1.4.3</version>
+  <version>1.4.4</version>
   <name>AegisCore</name>
   <description>Configurable SMP server utilities and gameplay controls for Paper.</description>
   <properties>
