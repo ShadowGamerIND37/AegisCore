@@ -1,5 +1,5 @@
 name: AegisCore
-version: 1.4.6
+version: 1.4.7
 main: io.github.shadowgamerind.aegiscore.AegisCore
 api-version: '1.21'
 author: ShadowGamerIND
@@ -32,14 +32,14 @@ commands:
     permission-message: You don't have permission to start SMP!
 
   ritual:
-    description: Start a ritual
-    usage: /<command> <name> [seconds]
+    description: Start a ritual with the item in your main hand
+    usage: /<command> [seconds]
     permission: aegiscore.ritual
     permission-message: You don't have permission to start rituals!
 
   ritualcrafts:
-    description: Manage ritual crafts
-    usage: /<command> <add|remove|list> <material> [seconds]
+    description: Configure which held items start rituals
+    usage: /<command> <add <seconds>|remove|list>
     permission: aegiscore.ritualcrafts
     permission-message: You don't have permission to manage ritual crafts!
 

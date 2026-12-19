@@ -129,6 +129,8 @@ public final class AegisCore extends JavaPlugin {
    }
 
    public void onDisable() {
+      RitualUtil.stopAllRituals();
+      GraceListener.stopGrace();
       this.getLogger().info("AegisCore disabled");
       instance = null;
    }

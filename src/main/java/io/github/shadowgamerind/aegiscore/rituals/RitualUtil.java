@@ -18,8 +18,17 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
-public class RitualUtil {
-   public static void startRitual(Player player, ItemStack item, final int seconds) {
+import java.util.HashSet;
+import java.util.Set;
+
+public final class RitualUtil {
+   private static final Set<RitualSession> ACTIVE_RITUALS = new HashSet<>();
+   public static boolean startRitual(Player player, ItemStack item, final int seconds) {
+      if (player == null || item == null || item.getType().isAir() || !RitualManager.isValidDuration(seconds)) {
+         return false;
+      }
+      item = item.clone();
+      final ItemStack ritualItem = item;
       final World world = player.getWorld();
       final Location center = player.getLocation().clone().add((double)0.0F, (double)2.0F, (double)0.0F);
       String rawName = item.getType().name().toLowerCase().replace("_", " ");
@@ -33,8 +42,9 @@ public class RitualUtil {
       final String itemDisplayName = nameBuilder.toString().trim();
       final int chunkX = center.getBlockX() >> 4;
       final int chunkZ = center.getBlockZ() >> 4;
+      final boolean wasForceLoaded = world.isChunkForceLoaded(chunkX, chunkZ);
       world.setChunkForceLoaded(chunkX, chunkZ, true);
-      final Item floating = world.dropItem(center, item);
+      final Item floating = world.dropItem(center, ritualItem);
       floating.setGravity(false);
       floating.setPickupDelay(Integer.MAX_VALUE);
       floating.setUnlimitedLifetime(true);
@@ -46,25 +56,20 @@ public class RitualUtil {
       String var17 = player.getName();
       Bukkit.broadcastMessage("§5[RITUAL] §d" + var17 + " §7started a ritual at §f" + center.getBlockX() + " " + center.getBlockY() + " " + center.getBlockZ() + " §8(" + world.getName() + ")");
       Bukkit.getOnlinePlayers().forEach((p) -> p.playSound(p.getLocation(), Sound.ENTITY_WITHER_SPAWN, SoundCategory.MASTER, 1.0F, 1.0F));
+      final RitualSession session = new RitualSession(world, floating, bar, chunkX, chunkZ, wasForceLoaded);
+      ACTIVE_RITUALS.add(session);
       (new BukkitRunnable() {
          int timeLeft = seconds + 1;
          double angle = (double)0.0F;
 
          public void run() {
             if (floating.isDead()) {
-               world.setChunkForceLoaded(chunkX, chunkZ, false);
-               bar.removeAll();
+               session.finish();
                this.cancel();
             } else {
                --this.timeLeft;
                if (this.timeLeft <= 0) {
-                  floating.setGravity(true);
-                  floating.setPickupDelay(0);
-                  floating.setGlowing(false);
-                  floating.setCustomNameVisible(false);
-                  floating.setCustomName((String)null);
-                  world.setChunkForceLoaded(chunkX, chunkZ, false);
-                  bar.removeAll();
+                  session.finish();
                   this.cancel();
                } else {
                   floating.teleport(center);
@@ -92,5 +97,51 @@ public class RitualUtil {
             }
          }
       }).runTaskTimer(AegisCore.get(), 0L, 20L);
+      return true;
+   }
+
+   public static void stopAllRituals() {
+      for (RitualSession session : new HashSet<>(ACTIVE_RITUALS)) {
+         session.finish();
+      }
+   }
+
+   private static final class RitualSession {
+      private final World world;
+      private final Item item;
+      private final BossBar bossBar;
+      private final int chunkX;
+      private final int chunkZ;
+      private final boolean wasForceLoaded;
+      private boolean finished;
+
+      private RitualSession(World world, Item item, BossBar bossBar, int chunkX, int chunkZ, boolean wasForceLoaded) {
+         this.world = world;
+         this.item = item;
+         this.bossBar = bossBar;
+         this.chunkX = chunkX;
+         this.chunkZ = chunkZ;
+         this.wasForceLoaded = wasForceLoaded;
+      }
+
+      private void finish() {
+         if (this.finished) {
+            return;
+         }
+         this.finished = true;
+         if (this.item.isValid()) {
+            this.item.setGravity(true);
+            this.item.setPickupDelay(0);
+            this.item.setUnlimitedLifetime(false);
+            this.item.setGlowing(false);
+            this.item.setCustomNameVisible(false);
+            this.item.setCustomName(null);
+         }
+         this.bossBar.removeAll();
+         if (!this.wasForceLoaded) {
+            this.world.setChunkForceLoaded(this.chunkX, this.chunkZ, false);
+         }
+         ACTIVE_RITUALS.remove(this);
+      }
    }
 }
