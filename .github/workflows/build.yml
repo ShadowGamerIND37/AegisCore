@@ -3,11 +3,12 @@ name: Build AegisCore
 on:
   push:
     branches: [main, 'arena/**']
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -37,7 +38,7 @@ jobs:
           exit "$result"
       - name: Upload build diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: AegisCore-build-diagnostics
           path: build.log
@@ -45,9 +46,15 @@ jobs:
           retention-days: 7
       - name: Upload plugin JAR
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: AegisCore
           path: target/AegisCore-*.jar
           if-no-files-found: error
           retention-days: 30
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/AegisCore-*.jar
+          generate_release_notes: true
