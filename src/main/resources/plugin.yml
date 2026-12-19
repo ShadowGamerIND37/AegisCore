@@ -1,6 +1,6 @@
 name: AegisCore
-version: 1.4.1
-main: me.sealz.smputils.SMPUtils
+version: 1.4.2
+main: io.github.shadowgamerind.aegiscore.AegisCore
 api-version: '1.21'
 author: ShadowGamerIND
 description: Configurable SMP server utilities and gameplay controls
@@ -9,110 +9,110 @@ commands:
   smpsettings:
     description: Open SMP Settings GUI
     usage: /<command>
-    permission: smputils.settings
+    permission: aegiscore.settings
     permission-message: You don't have permission to use SMP Settings!
 
   respawnall:
     description: Respawn all players
     usage: /<command>
-    permission: smputils.respawnall
+    permission: aegiscore.respawnall
     permission-message: You don't have permission to respawn players!
 
   itemlimit:
     description: Manage item limits
     usage: /<command> <add|remove|list> <material> [limit]
-    permission: smputils.itemlimit
+    permission: aegiscore.itemlimit
     permission-message: You don't have permission to manage item limits!
 
   smpstart:
     description: Start SMP with grace period
     usage: /<command> [seconds]
-    permission: smputils.start
+    permission: aegiscore.start
     permission-message: You don't have permission to start SMP!
 
   ritual:
     description: Start a ritual
     usage: /<command> <name> [seconds]
-    permission: smputils.ritual
+    permission: aegiscore.ritual
     permission-message: You don't have permission to start rituals!
 
   ritualcrafts:
     description: Manage ritual crafts
     usage: /<command> <add|remove|list> <material> [seconds]
-    permission: smputils.ritualcrafts
+    permission: aegiscore.ritualcrafts
     permission-message: You don't have permission to manage ritual crafts!
 
   enchantlimit:
     description: Manage enchantment limits
     usage: /<command> <add|remove|list> <enchantment> [limit]
-    permission: smputils.enchantlimit
+    permission: aegiscore.enchantlimit
     permission-message: You don't have permission to manage enchantment limits!
 
   # ADD THIS SECTION FOR KIT COMMAND:
   smpkits:
     description: Manage player kits
     usage: /<command> <create|claim|view|edit|list> [name]
-    permission: smputils.kit.use
+    permission: aegiscore.kit.use
     permission-message: You don't have permission to use kits!
 
 permissions:
-  smputils.*:
+  aegiscore.*:
     description: Gives access to all SMPCore commands
     default: op
     children:
-      smputils.settings: true
-      smputils.respawnall: true
-      smputils.itemlimit: true
-      smputils.start: true
-      smputils.ritual: true
-      smputils.ritualcrafts: true
-      smputils.enchantlimit: true
-      smputils.kit.use: true
-      smputils.kit.create: true
-      smputils.kit.edit: true
-      smputils.kit.list: true
+      aegiscore.settings: true
+      aegiscore.respawnall: true
+      aegiscore.itemlimit: true
+      aegiscore.start: true
+      aegiscore.ritual: true
+      aegiscore.ritualcrafts: true
+      aegiscore.enchantlimit: true
+      aegiscore.kit.use: true
+      aegiscore.kit.create: true
+      aegiscore.kit.edit: true
+      aegiscore.kit.list: true
 
-  smputils.settings:
+  aegiscore.settings:
     description: Allows use of SMP Settings GUI
     default: op
 
-  smputils.respawnall:
+  aegiscore.respawnall:
     description: Allows respawning all players
     default: op
 
-  smputils.itemlimit:
+  aegiscore.itemlimit:
     description: Allows managing item limits
     default: op
 
-  smputils.start:
+  aegiscore.start:
     description: Allows starting SMP with grace period
     default: op
 
-  smputils.ritual:
+  aegiscore.ritual:
     description: Allows starting rituals
     default: op
 
-  smputils.ritualcrafts:
+  aegiscore.ritualcrafts:
     description: Allows managing ritual crafts
     default: op
 
-  smputils.enchantlimit:
+  aegiscore.enchantlimit:
     description: Allows managing enchantment limits
     default: op
 
   # ADD THESE KIT PERMISSIONS:
-  smputils.kit.use:
+  aegiscore.kit.use:
     description: Allows use of kit commands
     default: true
 
-  smputils.kit.create:
+  aegiscore.kit.create:
     description: Allows creating kits
     default: op
 
-  smputils.kit.edit:
+  aegiscore.kit.edit:
     description: Allows editing kits
     default: op
 
-  smputils.kit.list:
+  aegiscore.kit.list:
     description: Allows listing all kits
     default: op
