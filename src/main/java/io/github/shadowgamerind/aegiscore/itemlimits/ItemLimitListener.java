@@ -30,41 +30,43 @@ public class ItemLimitListener implements Listener {
    }
 
    @EventHandler
-   public void onPickup(PlayerAttemptPickupItemEvent e) {
-      Player player = e.getPlayer();
-      Item itemEntity = e.getItem();
+   public void onPickup(PlayerAttemptPickupItemEvent event) {
+      Player player = event.getPlayer();
+      Item itemEntity = event.getItem();
       ItemStack stack = itemEntity.getItemStack();
       Integer limit = ItemLimitManager.getLimit(stack.getType());
-      if (limit != null) {
-         if (limit == 0) {
-            e.setCancelled(true);
-            String var9 = this.format(stack.getType());
-            this.sendMessage(player, "§cThis item (§e" + var9 + "§c) is banned!");
-         } else {
-            int inInventory = this.count(player, stack.getType());
-            int allowed = limit - inInventory;
-            if (allowed <= 0) {
-               e.setCancelled(true);
-               String var10002 = this.format(stack.getType());
-               this.sendMessage(player, "§cYou cannot pick up more §e" + var10002 + " §c(limit: " + limit + ")");
-            } else if (stack.getAmount() > allowed) {
-               e.setCancelled(true);
-               ItemStack give = stack.clone();
-               give.setAmount(allowed);
-               int remainingBeforeInsert = give.getAmount();
-               Map<Integer, ItemStack> leftovers = player.getInventory().addItem(give);
-               int notInserted = leftovers.values().stream().mapToInt(ItemStack::getAmount).sum();
-               int inserted = remainingBeforeInsert - notInserted;
-               if (inserted > 0) {
-                  int amountLeft = stack.getAmount() - inserted;
-                  if (amountLeft <= 0) {
-                     itemEntity.remove();
-                  } else {
-                     stack.setAmount(amountLeft);
-                     itemEntity.setItemStack(stack);
-                  }
-                  this.sendMessage(player, "§eItem limit reached! §7Picked up " + inserted + ", rest remains dropped.");
-               }
+      if (limit == null) {
+         return;
+      }
+
+      if (limit == 0) {
+         event.setCancelled(true);
+         this.sendMessage(player, "§cThis item (§e" + this.format(stack.getType()) + "§c) is banned!");
+         return;
+      }
+
+      int allowed = limit - this.count(player, stack.getType());
+      if (allowed <= 0) {
+         event.setCancelled(true);
+         this.sendMessage(player, "§cYou cannot pick up more §e" + this.format(stack.getType()) + " §c(limit: " + limit + ")");
+         return;
+      }
+
+      if (stack.getAmount() > allowed) {
+         event.setCancelled(true);
+         ItemStack partialStack = stack.clone();
+         partialStack.setAmount(allowed);
+         Map<Integer, ItemStack> leftovers = player.getInventory().addItem(partialStack);
+         int inserted = allowed - leftovers.values().stream().mapToInt(ItemStack::getAmount).sum();
+         if (inserted > 0) {
+            int amountLeft = stack.getAmount() - inserted;
+            if (amountLeft == 0) {
+               itemEntity.remove();
+            } else {
+               stack.setAmount(amountLeft);
+               itemEntity.setItemStack(stack);
+            }
+            this.sendMessage(player, "§eItem limit reached! §7Picked up " + inserted + "; the rest remains dropped.");
          }
       }
    }
