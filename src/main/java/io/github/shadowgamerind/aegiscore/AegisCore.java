@@ -55,17 +55,12 @@ import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 
 public final class AegisCore extends JavaPlugin {
    private static AegisCore instance;
 
    public void onEnable() {
       instance = this;
-      this.migrateLegacyDataFolder();
       this.saveDefaultConfig();
       if (!this.getDataFolder().exists()) {
          this.getDataFolder().mkdirs();
@@ -136,33 +131,6 @@ public final class AegisCore extends JavaPlugin {
    public void onDisable() {
       this.getLogger().info("AegisCore disabled");
       instance = null;
-   }
-
-   private void migrateLegacyDataFolder() {
-      File legacyFolder = new File(this.getDataFolder().getParentFile(), "SMPUtils");
-      File currentFolder = this.getDataFolder();
-      if (!legacyFolder.isDirectory() || legacyFolder.equals(currentFolder)) {
-         return;
-      }
-
-      try {
-         Files.createDirectories(currentFolder.toPath());
-         try (var files = Files.list(legacyFolder.toPath())) {
-            files.filter(Files::isRegularFile).forEach(source -> {
-               var destination = currentFolder.toPath().resolve(source.getFileName());
-               if (!Files.exists(destination)) {
-                  try {
-                     Files.copy(source, destination, StandardCopyOption.COPY_ATTRIBUTES);
-                  } catch (IOException exception) {
-                     this.getLogger().warning("Could not migrate " + source.getFileName() + " from the old SMPUtils folder: " + exception.getMessage());
-                  }
-               }
-            });
-         }
-         this.getLogger().info("Imported existing settings from the SMPUtils plugin folder.");
-      } catch (IOException exception) {
-         this.getLogger().warning("Could not import settings from the old SMPUtils folder: " + exception.getMessage());
-      }
    }
 
    private void register(Listener listener) {

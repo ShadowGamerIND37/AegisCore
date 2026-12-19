@@ -14,7 +14,6 @@ import org.bukkit.scoreboard.Scoreboard;
 
 public class HealthDisplayListener implements Listener {
    private static final String OBJECTIVE_NAME = "aegiscoreHP";
-   private static final String LEGACY_OBJECTIVE_NAME = "smputilsHP";
 
    @EventHandler
    public void onJoin(PlayerJoinEvent event) {
@@ -23,7 +22,6 @@ public class HealthDisplayListener implements Listener {
 
    public static void updateHealthDisplay() {
       Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
-      unregisterIfPresent(scoreboard, LEGACY_OBJECTIVE_NAME);
       unregisterIfPresent(scoreboard, OBJECTIVE_NAME);
 
       if (AegisCore.get().getConfig().getBoolean("health-display")) {
