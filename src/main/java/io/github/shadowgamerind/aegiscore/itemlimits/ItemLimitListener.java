@@ -47,18 +47,24 @@ public class ItemLimitListener implements Listener {
                e.setCancelled(true);
                String var10002 = this.format(stack.getType());
                this.sendMessage(player, "§cYou cannot pick up more §e" + var10002 + " §c(limit: " + limit + ")");
-            } else {
-               if (stack.getAmount() > allowed) {
-                  e.setCancelled(true);
-                  ItemStack give = stack.clone();
-                  give.setAmount(allowed);
-                  player.getInventory().addItem(new ItemStack[]{give});
-                  stack.setAmount(stack.getAmount() - allowed);
-                  itemEntity.setItemStack(stack);
-                  this.sendMessage(player, "§eItem limit reached! §7Picked up " + allowed + ", rest dropped.");
+            } else if (stack.getAmount() > allowed) {
+               e.setCancelled(true);
+               ItemStack give = stack.clone();
+               give.setAmount(allowed);
+               int remainingBeforeInsert = give.getAmount();
+               Map<Integer, ItemStack> leftovers = player.getInventory().addItem(give);
+               int notInserted = leftovers.values().stream().mapToInt(ItemStack::getAmount).sum();
+               int inserted = remainingBeforeInsert - notInserted;
+               if (inserted > 0) {
+                  int amountLeft = stack.getAmount() - inserted;
+                  if (amountLeft <= 0) {
+                     itemEntity.remove();
+                  } else {
+                     stack.setAmount(amountLeft);
+                     itemEntity.setItemStack(stack);
+                  }
+                  this.sendMessage(player, "§eItem limit reached! §7Picked up " + inserted + ", rest remains dropped.");
                }
-
-            }
          }
       }
    }
