@@ -1,9 +1,9 @@
-name: SMPUtils
-version: 1.3
+name: AegisCore
+version: 1.4.0
 main: me.sealz.smputils.SMPUtils
 api-version: '1.21'
-author: sealz
-description: SMP Core plugin with various features
+author: ShadowGamerIND
+description: Configurable SMP server utilities and gameplay controls
 
 commands:
   smpsettings:

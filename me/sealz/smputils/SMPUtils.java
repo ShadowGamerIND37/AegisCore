@@ -123,11 +123,11 @@ public final class SMPUtils extends JavaPlugin {
       this.register(new GraceListener());
       this.register(new RitualListener());
       this.register(new CrafterBlockListener());
-      this.getLogger().info("SMPUtils enabled successfully!");
+      this.getLogger().info("AegisCore enabled successfully!");
    }
 
    public void onDisable() {
-      this.getLogger().info("SMPUtils disabled");
+      this.getLogger().info("AegisCore disabled");
       instance = null;
    }
 
