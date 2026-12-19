@@ -521,12 +521,13 @@ public class SMPSettingsCommand implements CommandExecutor, Listener {
          String cooldownName = (String)this.awaitingCustomTime.remove(p.getUniqueId());
          String input = e.getMessage().trim();
          if (cooldownName.equals("__mace_limit__")) {
-            final int parsedLimit;
+            int parsedValue;
             try {
-               parsedLimit = Integer.parseInt(input);
+               parsedValue = Integer.parseInt(input);
             } catch (NumberFormatException var7) {
-               parsedLimit = -1;
+               parsedValue = -1;
             }
+            final int parsedLimit = parsedValue;
 
             if (parsedLimit < 0) {
                p.sendMessage("§cInvalid number. Enter 0 or higher.");
