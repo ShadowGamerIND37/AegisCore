@@ -514,7 +514,7 @@ public class SMPSettingsCommand implements CommandExecutor, Listener {
    }
 
    @EventHandler
-   public boolean onPlayerChat(AsyncPlayerChatEvent e) {
+   public void onPlayerChat(AsyncPlayerChatEvent e) {
       Player p = e.getPlayer();
       if (this.awaitingCustomTime.containsKey(p.getUniqueId())) {
          e.setCancelled(true);
@@ -542,7 +542,7 @@ public class SMPSettingsCommand implements CommandExecutor, Listener {
                });
             }
 
-            return false;
+            return;
          }
 
          int seconds = this.parseTimeInput(input);
@@ -581,7 +581,6 @@ public class SMPSettingsCommand implements CommandExecutor, Listener {
          }
       }
 
-      return false;
    }
 
    private int parseTimeInput(String input) {
