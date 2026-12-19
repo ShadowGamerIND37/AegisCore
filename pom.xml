@@ -27,36 +27,13 @@
     </dependency>
   </dependencies>
   <build>
-    <sourceDirectory>${project.basedir}</sourceDirectory>
-    <resources>
-      <resource>
-        <directory>${project.basedir}</directory>
-        <includes>
-          <include>plugin.yml</include>
-          <include>config.yml</include>
-          <include>enchantlimits.yml</include>
-          <include>kits.yml</include>
-          <include>ritualcrafts.yml</include>
-        </includes>
-      </resource>
-    </resources>
+    <finalName>AegisCore-${project.version}</finalName>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
         <version>3.13.0</version>
-        <configuration>
-          <release>21</release>
-          <includes><include>me/**/*.java</include></includes>
-        </configuration>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-jar-plugin</artifactId>
-        <version>3.4.2</version>
-        <configuration>
-          <finalName>AegisCore-${project.version}</finalName>
-        </configuration>
+        <configuration><release>21</release></configuration>
       </plugin>
     </plugins>
   </build>
