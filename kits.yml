@@ -1,0 +1,18 @@
+# SMPCore Kits Configuration
+kits:
+# Example kit structure:
+# starter:
+#   first-join: false
+#   one-time-use: true
+#   cooldown: 86400
+#   items:
+#     0:
+#       ==: org.bukkit.inventory.ItemStack
+#       type: DIAMOND_SWORD
+#       meta:
+#         ==: ItemMeta
+#         meta-type: UNSPECIFIC
+#         display-name: "§bStarter Sword"
+
+cooldowns: {}
+claimed-one-time: {}

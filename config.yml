@@ -1,0 +1,67 @@
+# Combat
+mace-ban: false
+mace-cooldown: false
+mace-cooldown-seconds: 15
+mace-limit: false
+mace-limit-count: 5
+pvp-enabled: true
+tnt-minecart-ban: false
+
+# Potions / Arrows
+debuff-ban: false
+level-2-potions-disabled: false
+tipped-arrow-ban: false
+ender-pearls-disabled: false
+pearl-cooldown: false
+pearl-cooldown-seconds: 15
+
+# World / Environment
+one-player-sleep: false
+bed-bombing-disabled: false
+end-disabled: false
+nether-disabled: false
+cpvp-ban: false
+string-duper-revival: false
+invisible-deaths: false
+difficulty-cycler: false
+weather-cycler: false
+instant-restock: false
+minimap-disabled: false
+
+# Netherite
+netherite-armor-disabled: false
+netherite-tools-disabled: false
+
+# Player
+spectator-on-death: false
+health-display: false
+
+# Special items
+warden-heart: false
+
+# Enchanted Golden Apple
+enchanted-apple-cooldown: false
+enchanted-apple-cooldown-time: 30
+
+# Trident Cooldown
+trident-cooldown: false
+trident-cooldown-seconds: 15
+
+# Shield Cooldown
+shield-cooldown: false
+shield-cooldown-seconds: 3
+
+# Wind Charge Cooldown
+windcharge-cooldown: false
+windcharge-cooldown-seconds: 2
+
+# Potion effect blacklist
+blocked-effects:
+  - POISON
+  - SLOW
+  - WEAKNESS
+  - WITHER
+  - BLINDNESS
+  - HUNGER
+  - LEVITATION
+  - DARKNESS

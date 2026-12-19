@@ -1,0 +1,11 @@
+# Enchantment Limits Configuration
+# Format: "minecraft:enchantment_name": max_level
+# Use 0 to completely ban an enchantment
+# Use -1 to remove limit (same as not having an entry)
+
+limits: {}
+# Example:
+# limits:
+#   "minecraft:sharpness": 5
+#   "minecraft:protection": 4
+#   "minecraft:mending": 0  # Banned
