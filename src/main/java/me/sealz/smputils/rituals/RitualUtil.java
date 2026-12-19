@@ -1,7 +1,5 @@
 package me.sealz.smputils.rituals;
 
-import java.util.Collection;
-import java.util.Objects;
 import me.sealz.smputils.SMPUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -44,9 +42,7 @@ public class RitualUtil {
       floating.setVelocity(new Vector(0, 0, 0));
       floating.setCustomNameVisible(true);
       final BossBar bar = Bukkit.createBossBar("§5" + itemDisplayName + " §6" + center.getBlockX() + " " + center.getBlockY() + " " + center.getBlockZ() + " §7(" + world.getName() + ")", BarColor.PURPLE, BarStyle.SOLID, new BarFlag[0]);
-      Collection var10000 = Bukkit.getOnlinePlayers();
-      Objects.requireNonNull(bar);
-      var10000.forEach(bar::addPlayer);
+      Bukkit.getOnlinePlayers().forEach(bar::addPlayer);
       String var17 = player.getName();
       Bukkit.broadcastMessage("§5[RITUAL] §d" + var17 + " §7started a ritual at §f" + center.getBlockX() + " " + center.getBlockY() + " " + center.getBlockZ() + " §8(" + world.getName() + ")");
       Bukkit.getOnlinePlayers().forEach((p) -> p.playSound(p.getLocation(), Sound.ENTITY_WITHER_SPAWN, SoundCategory.MASTER, 1.0F, 1.0F));

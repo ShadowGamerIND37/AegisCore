@@ -521,18 +521,19 @@ public class SMPSettingsCommand implements CommandExecutor, Listener {
          String cooldownName = (String)this.awaitingCustomTime.remove(p.getUniqueId());
          String input = e.getMessage().trim();
          if (cooldownName.equals("__mace_limit__")) {
-            int limit;
+            int parsedLimit;
             try {
-               limit = Integer.parseInt(input);
+               parsedLimit = Integer.parseInt(input);
             } catch (NumberFormatException var7) {
-               limit = -1;
+               parsedLimit = -1;
             }
 
-            if (limit < 0) {
+            if (parsedLimit < 0) {
                p.sendMessage("§cInvalid number. Enter 0 or higher.");
                this.awaitingCustomTime.put(p.getUniqueId(), cooldownName);
             } else {
                Bukkit.getScheduler().runTask(SMPUtils.get(), () -> {
+                  final int limit = parsedLimit;
                   SMPUtils.get().getConfig().set("mace-limit-count", limit);
                   SMPUtils.get().saveConfig();
                   p.sendMessage("§aMace limit set to §e" + limit);

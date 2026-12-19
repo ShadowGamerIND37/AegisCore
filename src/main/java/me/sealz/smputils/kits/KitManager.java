@@ -162,8 +162,8 @@ public class KitManager {
       for(Map.Entry<UUID, Map<String, Long>> entry : this.cooldowns.entrySet()) {
          String playerPath = "cooldowns." + String.valueOf(entry.getKey());
 
-         for(Map.Entry<String, Long> cooldownEntry : ((Map)entry.getValue()).entrySet()) {
-            this.kitsConfig.set(playerPath + "." + (String)cooldownEntry.getKey(), cooldownEntry.getValue());
+         for (Map.Entry<String, Long> cooldownEntry : entry.getValue().entrySet()) {
+            this.kitsConfig.set(playerPath + "." + cooldownEntry.getKey(), cooldownEntry.getValue());
          }
       }
 
