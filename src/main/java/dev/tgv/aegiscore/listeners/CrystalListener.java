@@ -2,6 +2,7 @@ package dev.tgv.aegiscore.listeners;
 
 import dev.tgv.aegiscore.AegisCore;
 import org.bukkit.Material;
+import org.bukkit.World.Environment;
 import org.bukkit.entity.EnderCrystal;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -38,9 +39,8 @@ public final class CrystalListener implements Listener {
       if (event.getAction() == Action.RIGHT_CLICK_BLOCK && event.getClickedBlock() != null) {
          if (this.plugin.settings().bool("options.ban-crystal-pvp")) {
             if (event.getClickedBlock().getType() == Material.RESPAWN_ANCHOR) {
-               String world = event.getClickedBlock().getWorld().getName();
-               boolean chargeWorld = world.contains("world") || world.contains("world_the_end");
-               if (chargeWorld && event.getMaterial() == Material.GLOWSTONE) {
+               Environment env = event.getClickedBlock().getWorld().getEnvironment();
+               if (env != Environment.NETHER && event.getMaterial() == Material.GLOWSTONE) {
                   event.setCancelled(true);
                }
 

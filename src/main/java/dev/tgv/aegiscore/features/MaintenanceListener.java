@@ -5,9 +5,10 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
-import org.bukkit.event.player.AsyncPlayerPreLoginEvent.Result;
+import org.bukkit.event.player.PlayerLoginEvent;
+import org.bukkit.event.player.PlayerLoginEvent.Result;
 
 public final class MaintenanceListener implements Listener {
    private final AegisCore plugin;
@@ -16,10 +17,12 @@ public final class MaintenanceListener implements Listener {
       this.plugin = plugin;
    }
 
-   @EventHandler
-   public void onPreLogin(AsyncPlayerPreLoginEvent event) {
+   @EventHandler(
+      priority = EventPriority.HIGHEST
+   )
+   public void onLogin(PlayerLoginEvent event) {
       if (this.plugin.settings().bool("maintenance.enabled")) {
-         if (event.getUniqueId() == null || !this.plugin.getServer().getOfflinePlayer(event.getUniqueId()).isOp()) {
+         if (!event.getPlayer().hasPermission("aegiscore.admin")) {
             String message = this.plugin.settings().getString("maintenance.kick-message");
             if (message == null || message.isEmpty()) {
                message = "&cThe server is currently under maintenance.";

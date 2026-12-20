@@ -46,11 +46,12 @@ public final class ItemLimiter {
                for(Player player : this.plugin.getServer().getOnlinePlayers()) {
                   for(ItemStack item : player.getInventory().getContents()) {
                      if (item != null && !item.getType().isAir()) {
-                        Integer limit = (Integer)this.limitCache.get(item.getType());
-                        if (limit != null && item.getAmount() > limit) {
+                        Integer limit = this.limitCache.get(item.getType());
+                        if (limit != null && limit >= 0 && item.getAmount() > limit) {
                            int excess = item.getAmount() - limit;
+                           ItemStack drop = item.clone();
+                           drop.setAmount(excess);
                            item.setAmount(limit);
-                           ItemStack drop = new ItemStack(item.getType(), excess);
                            player.getWorld().dropItem(player.getLocation(), drop);
                            player.sendMessage(Text.c("&cExcess items have been dropped!"));
                         }

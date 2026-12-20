@@ -2,6 +2,7 @@ package dev.tgv.aegiscore.features;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
+import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.nbt.NBTByte;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
@@ -11,6 +12,7 @@ import com.github.retrooper.packetevents.protocol.nbt.NBTType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType.Play.Client;
 import com.github.retrooper.packetevents.protocol.world.blockentity.BlockEntityTypes;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
+import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientUpdateSign;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBlockChange;
@@ -19,26 +21,57 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCl
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerOpenSignEditor;
 import dev.tgv.aegiscore.AegisCore;
 import dev.tgv.aegiscore.features.modblock.ModDefinition;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedDeque;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitTask;
 
 public final class PacketModDetector implements Listener {
    private final AegisCore plugin;
-   private final ConcurrentHashMap<UUID, Step> current = new ConcurrentHashMap();
-   private final ConcurrentHashMap<UUID, LinkedList<Step>> queue = new ConcurrentHashMap();
-   private final ConcurrentHashMap<UUID, BukkitTask> timeouts = new ConcurrentHashMap();
+   private final ConcurrentHashMap<UUID, Step> current = new ConcurrentHashMap<>();
+   private final ConcurrentHashMap<UUID, ConcurrentLinkedDeque<Step>> queue = new ConcurrentHashMap<>();
+   private final ConcurrentHashMap<UUID, BukkitTask> timeouts = new ConcurrentHashMap<>();
+   private final ConcurrentHashMap<UUID, Location> signLocations = new ConcurrentHashMap<>();
+   private PacketListenerCommon packetListener;
 
    public PacketModDetector(AegisCore plugin) {
       this.plugin = plugin;
       this.registerPacketListener();
+   }
+
+   public void unregister() {
+      if (this.packetListener != null) {
+         PacketEvents.getAPI().getEventManager().unregisterListener(this.packetListener);
+         this.packetListener = null;
+      }
+
+      for(BukkitTask t : this.timeouts.values()) {
+         t.cancel();
+      }
+
+      this.timeouts.clear();
+      this.current.clear();
+      this.queue.clear();
+      this.signLocations.clear();
+   }
+
+   @EventHandler
+   public void onQuit(PlayerQuitEvent event) {
+      UUID uuid = event.getPlayer().getUniqueId();
+      this.current.remove(uuid);
+      this.queue.remove(uuid);
+      this.signLocations.remove(uuid);
+      BukkitTask task = this.timeouts.remove(uuid);
+      if (task != null) {
+         task.cancel();
+      }
    }
 
    @EventHandler
@@ -47,7 +80,7 @@ public final class PacketModDetector implements Listener {
          Player player = event.getPlayer();
          if (!player.getName().startsWith(".")) {
             if (!player.getUniqueId().toString().startsWith("00000000-0000-0000")) {
-               LinkedList<Step> steps = new LinkedList();
+               ConcurrentLinkedDeque<Step> steps = new ConcurrentLinkedDeque<>();
 
                for(ModDefinition def : this.plugin.modCatalog().all()) {
                   for(ModDefinition.Signal s : def.textSignals()) {
@@ -60,9 +93,11 @@ public final class PacketModDetector implements Listener {
                if (!steps.isEmpty()) {
                   this.plugin.getServer().getScheduler().runTaskLater(this.plugin, () -> {
                      if (player.isOnline()) {
-                        Step first = (Step)steps.pollFirst();
-                        this.queue.put(player.getUniqueId(), steps);
-                        this.sendCheck(player, first);
+                        Step first = steps.pollFirst();
+                        if (first != null) {
+                           this.queue.put(player.getUniqueId(), steps);
+                           this.sendCheck(player, first);
+                        }
                      }
                   }, 40L);
                }
@@ -78,8 +113,20 @@ public final class PacketModDetector implements Listener {
       }
 
       Location loc = player.getLocation().clone();
-      loc.setY((double)(loc.getBlockY() - 5));
-      WrappedBlockState oakSign = WrappedBlockState.getByGlobalId(5135);
+      int minY = player.getWorld().getMinHeight();
+      int maxY = player.getWorld().getMaxHeight() - 1;
+      int signY = loc.getBlockY() - 5;
+      if (signY < minY) {
+         signY = Math.min(maxY, loc.getBlockY() + 4);
+      }
+
+      loc.setY((double)signY);
+      Location prevLoc = this.signLocations.put(player.getUniqueId(), loc);
+      if (prevLoc != null && !prevLoc.equals(loc)) {
+         this.restoreLocation(player, prevLoc);
+      }
+
+      WrappedBlockState oakSign = WrappedBlockState.getDefaultState(StateTypes.OAK_SIGN);
       Vector3i peLoc = new Vector3i(loc.getBlockX(), loc.getBlockY(), loc.getBlockZ());
       PacketEvents.getAPI().getPlayerManager().sendPacket(player, new WrapperPlayServerBlockChange(peLoc, oakSign.getGlobalId()));
       NBTCompound firstLine = new NBTCompound();
@@ -88,7 +135,7 @@ public final class PacketModDetector implements Listener {
       firstLine.setTag("fallback", new NBTString(fallback));
       NBTCompound empty = new NBTCompound();
       empty.setTag("", new NBTString(""));
-      NBTList<NBTCompound> messages = new NBTList(NBTType.COMPOUND, List.of(firstLine, empty, empty, empty));
+      NBTList<NBTCompound> messages = new NBTList<>(NBTType.COMPOUND, List.of(firstLine, empty, empty, empty));
       NBTCompound signText = new NBTCompound();
       signText.setTag("messages", messages);
       signText.setTag("color", new NBTString("black"));
@@ -103,21 +150,24 @@ public final class PacketModDetector implements Listener {
       this.current.put(player.getUniqueId(), step);
       BukkitTask task = this.plugin.getServer().getScheduler().runTaskLater(this.plugin, () -> {
          UUID uuid = player.getUniqueId();
-         Step stale = (Step)this.current.remove(uuid);
+         Step stale = this.current.remove(uuid);
          this.timeouts.remove(uuid);
          if (stale != null) {
-            LinkedList<Step> pending = (LinkedList)this.queue.get(uuid);
+            ConcurrentLinkedDeque<Step> pending = this.queue.get(uuid);
             if (pending != null && !pending.isEmpty()) {
-               Step next = (Step)pending.pollFirst();
-               this.sendCheck(player, next);
-            } else {
-               this.queue.remove(uuid);
-               this.restoreBlock(player);
+               Step next = pending.pollFirst();
+               if (next != null) {
+                  this.sendCheck(player, next);
+                  return;
+               }
             }
+
+            this.queue.remove(uuid);
+            this.restoreBlock(player);
          }
 
       }, 60L);
-      BukkitTask old = (BukkitTask)this.timeouts.put(player.getUniqueId(), task);
+      BukkitTask old = this.timeouts.put(player.getUniqueId(), task);
       if (old != null) {
          old.cancel();
       }
@@ -125,16 +175,15 @@ public final class PacketModDetector implements Listener {
    }
 
    private void registerPacketListener() {
-      PacketEvents.getAPI().getEventManager().registerListener(new PacketListenerAbstract() {
+      this.packetListener = PacketEvents.getAPI().getEventManager().registerListener(new PacketListenerAbstract() {
          public void onPacketReceive(PacketReceiveEvent event) {
             if (event.getPacketType() == Client.UPDATE_SIGN) {
                Object var3 = event.getPlayer();
-               if (var3 instanceof Player) {
-                  Player player = (Player)var3;
-                  UUID var14 = player.getUniqueId();
-                  Step step = (Step)PacketModDetector.this.current.remove(var14);
+               if (var3 instanceof Player player) {
+                  UUID uuid = player.getUniqueId();
+                  Step step = PacketModDetector.this.current.remove(uuid);
                   if (step != null) {
-                     BukkitTask task = (BukkitTask)PacketModDetector.this.timeouts.remove(var14);
+                     BukkitTask task = PacketModDetector.this.timeouts.remove(uuid);
                      if (task != null) {
                         task.cancel();
                      }
@@ -156,7 +205,7 @@ public final class PacketModDetector implements Listener {
                      }
 
                      if (translated) {
-                        LinkedList<Step> pending = (LinkedList)PacketModDetector.this.queue.get(var14);
+                        ConcurrentLinkedDeque<Step> pending = PacketModDetector.this.queue.get(uuid);
                         if (pending != null) {
                            pending.removeIf((s) -> s.mod.id.equals(step.mod.id));
                         }
@@ -176,24 +225,35 @@ public final class PacketModDetector implements Listener {
 
    private void proceedNext(Player player) {
       UUID uuid = player.getUniqueId();
-      LinkedList<Step> pending = (LinkedList)this.queue.get(uuid);
+      ConcurrentLinkedDeque<Step> pending = this.queue.get(uuid);
       if (pending != null && !pending.isEmpty()) {
-         Step next = (Step)pending.pollFirst();
-         this.plugin.getServer().getScheduler().runTask(this.plugin, () -> this.sendCheck(player, next));
-      } else {
-         this.queue.remove(uuid);
-         this.plugin.getServer().getScheduler().runTask(this.plugin, () -> this.restoreBlock(player));
+         Step next = pending.pollFirst();
+         if (next != null) {
+            this.plugin.getServer().getScheduler().runTask(this.plugin, () -> {
+               if (player.isOnline()) {
+                  this.sendCheck(player, next);
+               }
+
+            });
+            return;
+         }
       }
 
+      this.queue.remove(uuid);
+      this.plugin.getServer().getScheduler().runTask(this.plugin, () -> this.restoreBlock(player));
    }
 
    private void restoreBlock(Player player) {
-      if (player.isOnline()) {
-         Location loc = player.getLocation().clone();
-         loc.setY((double)(loc.getBlockY() - 5));
+      Location loc = this.signLocations.remove(player.getUniqueId());
+      if (loc != null) {
+         this.restoreLocation(player, loc);
+      }
+   }
 
+   private void restoreLocation(Player player, Location loc) {
+      if (player.isOnline() && loc.getWorld() != null) {
          try {
-            int globalId = WrappedBlockState.getByString(player.getWorld().getBlockAt(loc).getBlockData().getAsString()).getGlobalId();
+            int globalId = WrappedBlockState.getByString(loc.getWorld().getBlockAt(loc).getBlockData().getAsString()).getGlobalId();
             Vector3i peLoc = new Vector3i(loc.getBlockX(), loc.getBlockY(), loc.getBlockZ());
             PacketEvents.getAPI().getPlayerManager().sendPacket(player, new WrapperPlayServerBlockChange(peLoc, globalId));
          } catch (Throwable var5) {

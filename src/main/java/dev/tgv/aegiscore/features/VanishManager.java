@@ -55,8 +55,16 @@ public final class VanishManager {
    public void refreshFor(Player joiner) {
       for(UUID id : this.vanished) {
          Player v = this.plugin.getServer().getPlayer(id);
-         if (v != null && !joiner.hasPermission("aegiscore.vanish.see")) {
+         if (v != null && !v.equals(joiner) && !joiner.hasPermission("aegiscore.vanish.see")) {
             joiner.hidePlayer(this.plugin, v);
+         }
+      }
+
+      if (this.vanished.contains(joiner.getUniqueId())) {
+         for(Player other : this.plugin.getServer().getOnlinePlayers()) {
+            if (!other.equals(joiner) && !other.hasPermission("aegiscore.vanish.see")) {
+               other.hidePlayer(this.plugin, joiner);
+            }
          }
       }
 

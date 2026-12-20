@@ -10,7 +10,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -87,7 +89,17 @@ public final class PotionListener implements Listener {
          if (this.plugin.settings().bool("options.ban-tier2-potions")) {
             ItemStack cursor = event.getCursor();
             ItemStack current = event.getCurrentItem();
-            boolean movingGlowstone = cursor != null && cursor.getType() == Material.GLOWSTONE_DUST || event.isShiftClick() && current != null && current.getType() == Material.GLOWSTONE_DUST;
+            boolean inTop = event.getRawSlot() >= 0 && event.getRawSlot() < event.getInventory().getSize();
+            boolean hotbarSwap = false;
+            if (inTop && event.getClick() == ClickType.NUMBER_KEY) {
+               ItemStack hotbar = event.getWhoClicked().getInventory().getItem(event.getHotbarButton());
+               hotbarSwap = hotbar != null && hotbar.getType() == Material.GLOWSTONE_DUST;
+            } else if (inTop && event.getClick() == ClickType.SWAP_OFFHAND) {
+               ItemStack off = event.getWhoClicked().getInventory().getItemInOffHand();
+               hotbarSwap = off != null && off.getType() == Material.GLOWSTONE_DUST;
+            }
+
+            boolean movingGlowstone = inTop && cursor != null && cursor.getType() == Material.GLOWSTONE_DUST || !inTop && event.isShiftClick() && current != null && current.getType() == Material.GLOWSTONE_DUST || hotbarSwap;
             if (movingGlowstone) {
                event.setCancelled(true);
                HumanEntity var6 = event.getWhoClicked();
@@ -97,6 +109,24 @@ public final class PotionListener implements Listener {
                }
             }
 
+         }
+      }
+   }
+
+   @EventHandler
+   public void onBrewDrag(InventoryDragEvent event) {
+      if (event.getInventory().getType() == InventoryType.BREWING && this.plugin.settings().bool("options.ban-tier2-potions")) {
+         if (event.getOldCursor().getType() == Material.GLOWSTONE_DUST) {
+            int top = event.getInventory().getSize();
+            for(int raw : event.getRawSlots()) {
+               if (raw >= 0 && raw < top) {
+                  event.setCancelled(true);
+                  if (event.getWhoClicked() instanceof Player p) {
+                     this.msg(p, "&cYou can't use Tier 2 potions on this server!");
+                  }
+                  return;
+               }
+            }
          }
       }
    }

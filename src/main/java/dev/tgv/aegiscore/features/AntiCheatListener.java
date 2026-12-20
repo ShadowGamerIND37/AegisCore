@@ -58,11 +58,21 @@ public final class AntiCheatListener implements Listener {
    @EventHandler
    public void onPreLogin(AsyncPlayerPreLoginEvent event) {
       if (this.plugin.settings().bool("new-features.anti-vpn")) {
-         String ip = event.getAddress().getHostAddress();
-         if (!this.isLocal(ip)) {
-            Boolean flagged = (Boolean)this.vpnCache.get(ip);
+         InetAddress addr = event.getAddress();
+         if (!this.isLocal(addr)) {
+            String ip = addr.getHostAddress();
+            int zone = ip.indexOf('%');
+            if (zone >= 0) {
+               ip = ip.substring(0, zone);
+            }
+
+            Boolean flagged = this.vpnCache.get(ip);
             if (flagged == null) {
                flagged = this.lookup(ip);
+               if (this.vpnCache.size() > 2048) {
+                  this.vpnCache.clear();
+               }
+
                this.vpnCache.put(ip, flagged);
             }
 
@@ -74,8 +84,8 @@ public final class AntiCheatListener implements Listener {
       }
    }
 
-   private boolean isLocal(String ip) {
-      return ip.startsWith("127.") || ip.startsWith("10.") || ip.startsWith("192.168.") || ip.equals("0:0:0:0:0:0:0:1") || ip.equals("localhost");
+   private boolean isLocal(InetAddress addr) {
+      return addr == null || addr.isAnyLocalAddress() || addr.isLoopbackAddress() || addr.isLinkLocalAddress() || addr.isSiteLocalAddress();
    }
 
    private boolean lookup(String ip) {

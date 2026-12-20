@@ -54,6 +54,8 @@ import dev.tgv.aegiscore.recipes.AnvilRecipeManager;
 import dev.tgv.aegiscore.recipes.BrewingRecipeManager;
 import dev.tgv.aegiscore.recipes.RecipeManager;
 import dev.tgv.aegiscore.util.BossBars;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.event.EventHandler;
@@ -95,6 +97,7 @@ public final class AegisCore extends JavaPlugin implements Listener {
    private BrewingRecipeManager brewingRecipes;
    private AntiMinimap antiMinimap;
    private PaperAntiXray paperAntiXray;
+   private final List<Runnable> packetCleanups = new ArrayList<>();
 
    public void onEnable() {
       this.settings = new Settings(this);
@@ -145,6 +148,23 @@ public final class AegisCore extends JavaPlugin implements Listener {
    }
 
    public void onDisable() {
+      for(Runnable cleanup : this.packetCleanups) {
+         try {
+            cleanup.run();
+         } catch (Throwable t) {
+            this.getLogger().warning("Packet listener cleanup error: " + t.getMessage());
+         }
+      }
+
+      this.packetCleanups.clear();
+      if (this.rituals != null) {
+         this.rituals.cleanup();
+      }
+
+      if (this.utilities != null) {
+         this.utilities.cleanupSeats();
+      }
+
       if (this.combat != null) {
          this.combat.stop();
       }
@@ -214,14 +234,17 @@ public final class AegisCore extends JavaPlugin implements Listener {
       var10000.runTaskTimer(this, var10002::mergeXpOrbs, 40L, 40L);
       if (pm.getPlugin("packetevents") != null) {
          try {
-            pm.registerEvents(new PacketModDetector(this), this);
+            PacketModDetector pmd = new PacketModDetector(this);
+            pm.registerEvents(pmd, this);
+            this.packetCleanups.add(pmd::unregister);
             this.getLogger().info("PacketEvents detected: translation-key mod check available.");
          } catch (Throwable t) {
             this.getLogger().warning("Could not initialise PacketModDetector: " + t.getMessage());
          }
 
          try {
-            new AntiIndicators(this);
+            AntiIndicators ai = new AntiIndicators(this);
+            this.packetCleanups.add(ai::unregister);
             this.getLogger().info("Anti-indicators module armed (health + durability filters).");
          } catch (Throwable t) {
             this.getLogger().warning("Could not initialise AntiIndicators: " + t.getMessage());
@@ -230,6 +253,7 @@ public final class AegisCore extends JavaPlugin implements Listener {
          try {
             AntiXray axray = new AntiXray(this);
             pm.registerEvents(axray, this);
+            this.packetCleanups.add(axray::unregister);
             this.getLogger().info("Anti-XRay module armed (chunk-packet obfuscator).");
          } catch (Throwable t) {
             this.getLogger().warning("Could not initialise AntiXray: " + t.getMessage());

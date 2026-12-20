@@ -37,8 +37,8 @@ commands:
     description: Show this server's combat-tag duration.
     aliases: [ct]
   aegiscore:
-    description: AegisCore admin command (reload, etc).
-    usage: /aegiscore <reload>
+    description: AegisCore admin command (reload, set, custom recipes).
+    usage: /aegiscore <reload|set|recipe|anvil|anvildel|smelt|smeltdel|brew|brewdel>
     permission: aegiscore.admin
   vanish:
     description: Toggle staff vanish.

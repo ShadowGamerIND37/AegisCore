@@ -1,7 +1,6 @@
 package dev.tgv.aegiscore.features;
 
 import dev.tgv.aegiscore.util.Text;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -9,12 +8,9 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 public final class TrashListener implements Listener {
-   private static final String TRASH_TITLE = "Trash — items here are deleted";
-
    @EventHandler
    public void onClose(InventoryCloseEvent event) {
-      String title = PlainTextComponentSerializer.plainText().serialize(event.getView().title());
-      if ("Trash — items here are deleted".equals(title)) {
+      if (event.getInventory().getHolder() instanceof Utilities.TrashHolder) {
          Inventory inv = event.getInventory();
          boolean hadItems = false;
 

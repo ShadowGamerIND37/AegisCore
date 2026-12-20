@@ -17,7 +17,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5
@@ -48,7 +48,7 @@ jobs:
           unzip -p "$JAR" META-INF/maven/dev.tgv/aegiscore/pom.properties
 
       - name: Upload AegisCore JAR artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: AegisCore-jar
           path: target/AegisCore-*.jar

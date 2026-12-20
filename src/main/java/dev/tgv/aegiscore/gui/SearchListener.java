@@ -49,7 +49,7 @@ public final class SearchListener implements Listener {
          }
 
          Object value = this.plugin.getConfig().get(key);
-         gui.setItem(slot++, Items.of(Material.PAPER).name("&6" + key).lore("&7value: &f" + String.valueOf(value), "", "&8ᴜsᴇ &6/sᴍᴘᴜᴛɪʟs sᴇᴛ " + key + " <value> &8ᴛᴏ ᴇᴅɪᴛ").build());
+         gui.setItem(slot++, Items.of(Material.PAPER).name("&6" + key).lore("&7value: &f" + String.valueOf(value), "", "&8ᴜsᴇ &6/ᴀᴇɢɪsᴄᴏʀᴇ sᴇᴛ " + key + " <value> &8ᴛᴏ ᴇᴅɪᴛ").build());
       }
 
       gui.setItem(rows * 9 - 1, Items.of(Material.BARRIER).name("&6ᴄʟᴏsᴇ").build());

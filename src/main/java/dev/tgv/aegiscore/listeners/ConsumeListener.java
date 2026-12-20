@@ -24,7 +24,12 @@ public final class ConsumeListener implements Listener {
             if (player.hasCooldown(type)) {
                event.setCancelled(true);
             } else {
-               this.plugin.getServer().getScheduler().runTaskLater(this.plugin, () -> player.setCooldown(type, seconds * 20), 2L);
+               this.plugin.getServer().getScheduler().runTaskLater(this.plugin, () -> {
+                  if (player.isOnline()) {
+                     player.setCooldown(type, seconds * 20);
+                  }
+
+               }, 2L);
             }
          }
       }

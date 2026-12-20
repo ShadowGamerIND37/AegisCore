@@ -14,7 +14,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 public final class ModCatalog {
    private final AegisCore plugin;
-   private final Map<String, ModDefinition> byId = new LinkedHashMap();
+   private volatile Map<String, ModDefinition> byId = Map.of();
 
    public ModCatalog(AegisCore plugin) {
       this.plugin = plugin;
@@ -27,10 +27,11 @@ public final class ModCatalog {
       }
 
       YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-      this.byId.clear();
+      Map<String, ModDefinition> next = new LinkedHashMap<>();
       ConfigurationSection mods = yaml.getConfigurationSection("mods");
       if (mods == null) {
          this.plugin.getLogger().warning("cheats.yml has no top-level `mods:` section.");
+         this.byId = Map.of();
       } else {
          for(String id : mods.getKeys(false)) {
             ConfigurationSection m = mods.getConfigurationSection(id);
@@ -38,12 +39,12 @@ public final class ModCatalog {
                String display = m.getString("display-name", id);
                ModDefinition.Category category = this.parseCategory(m.getString("category", "CHEAT"));
                boolean punish = m.getBoolean("punish", true);
-               List<ModDefinition.Signal> signals = new ArrayList();
+               List<ModDefinition.Signal> signals = new ArrayList<>();
                List<?> rawSignals = m.getList("signals");
                if (rawSignals != null) {
                   for(Object o : rawSignals) {
                      if (o instanceof Map) {
-                        Map<?, ?> raw = (Map)o;
+                        Map<?, ?> raw = (Map<?, ?>)o;
                         Object srcObj = raw.get("source");
                         if (srcObj != null) {
                            ModDefinition.SignalSource src = this.parseSource(String.valueOf(srcObj));
@@ -58,11 +59,12 @@ public final class ModCatalog {
                }
 
                List<String> punishments = m.getStringList("punishments");
-               this.byId.put(id.toLowerCase(Locale.ROOT), new ModDefinition(id.toLowerCase(Locale.ROOT), display, category, punish, signals, punishments));
+               next.put(id.toLowerCase(Locale.ROOT), new ModDefinition(id.toLowerCase(Locale.ROOT), display, category, punish, signals, punishments));
             }
          }
 
-         this.plugin.getLogger().info("Loaded " + this.byId.size() + " mod definitions from cheats.yml.");
+         this.byId = next;
+         this.plugin.getLogger().info("Loaded " + next.size() + " mod definitions from cheats.yml.");
       }
    }
 

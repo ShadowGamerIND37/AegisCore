@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.Tag;
@@ -141,6 +142,10 @@ public final class TreeVeinMiner implements Listener {
    }
 
    private void damageHand(Player player) {
+      if (player.getGameMode() == GameMode.CREATIVE) {
+         return;
+      }
+
       ItemStack tool = player.getInventory().getItemInMainHand();
       if (tool != null && !tool.getType().isAir()) {
          ItemMeta var4 = tool.getItemMeta();

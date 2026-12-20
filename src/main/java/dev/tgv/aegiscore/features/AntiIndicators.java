@@ -2,6 +2,7 @@ package dev.tgv.aegiscore.features;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
+import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
@@ -19,6 +20,7 @@ import org.bukkit.entity.Player;
 public final class AntiIndicators {
    private static final int LIVING_ENTITY_HEALTH_INDEX = 9;
    private final AegisCore plugin;
+   private PacketListenerCommon packetListener;
 
    public AntiIndicators(AegisCore plugin) {
       this.plugin = plugin;
@@ -26,7 +28,7 @@ public final class AntiIndicators {
    }
 
    private void register() {
-      PacketEvents.getAPI().getEventManager().registerListener(new PacketListenerAbstract() {
+      this.packetListener = PacketEvents.getAPI().getEventManager().registerListener(new PacketListenerAbstract() {
          public void onPacketSend(PacketSendEvent event) {
             try {
                if (event.getPacketType() == Server.ENTITY_METADATA) {
@@ -40,6 +42,13 @@ public final class AntiIndicators {
 
          }
       });
+   }
+
+   public void unregister() {
+      if (this.packetListener != null) {
+         PacketEvents.getAPI().getEventManager().unregisterListener(this.packetListener);
+         this.packetListener = null;
+      }
    }
 
    private void maybeFilterHealth(PacketSendEvent event) {

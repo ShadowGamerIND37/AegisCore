@@ -3,6 +3,7 @@ package dev.tgv.aegiscore.features;
 import dev.tgv.aegiscore.AegisCore;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -31,7 +32,7 @@ public final class ChatFilterListener implements Listener {
 
             for(String word : words) {
                if (word != null && !word.isEmpty()) {
-                  cleaned = Pattern.compile(Pattern.quote(word), 2).matcher(cleaned).replaceAll(replacement);
+                  cleaned = Pattern.compile(Pattern.quote(word), 2).matcher(cleaned).replaceAll(Matcher.quoteReplacement(replacement));
                }
             }
 

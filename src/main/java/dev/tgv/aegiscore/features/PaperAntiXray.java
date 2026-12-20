@@ -24,7 +24,8 @@ public final class PaperAntiXray {
          }
       }
 
-      File defaults = new File(this.plugin.getServer().getWorldContainer().getParentFile(), "config/paper-world-defaults.yml");
+      File parent = this.plugin.getServer().getWorldContainer().getParentFile();
+      File defaults = parent != null ? new File(parent, "config/paper-world-defaults.yml") : new File("config/paper-world-defaults.yml");
       if (!defaults.isFile()) {
          defaults = new File("config/paper-world-defaults.yml");
       }

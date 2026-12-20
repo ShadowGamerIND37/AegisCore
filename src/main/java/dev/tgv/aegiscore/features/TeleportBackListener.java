@@ -4,6 +4,7 @@ import dev.tgv.aegiscore.AegisCore;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 
@@ -24,5 +25,10 @@ public final class TeleportBackListener implements Listener {
    @EventHandler
    public void onDeath(PlayerDeathEvent event) {
       this.plugin.teleports().recordLast(event.getEntity(), event.getEntity().getLocation());
+   }
+
+   @EventHandler
+   public void onQuit(PlayerQuitEvent event) {
+      this.plugin.teleports().cleanup(event.getPlayer().getUniqueId());
    }
 }

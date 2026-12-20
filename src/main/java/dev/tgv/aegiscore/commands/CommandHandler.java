@@ -6,18 +6,20 @@ import dev.tgv.aegiscore.features.LootBoxes;
 import dev.tgv.aegiscore.gui.Gui;
 import dev.tgv.aegiscore.gui.GuiHolder;
 import dev.tgv.aegiscore.kits.Kit;
+import dev.tgv.aegiscore.recipes.AnvilRecipeManager;
 import dev.tgv.aegiscore.recipes.BrewingRecipeManager;
+import dev.tgv.aegiscore.recipes.RecipeManager;
 import dev.tgv.aegiscore.util.Text;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -27,17 +29,18 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
-import org.bukkit.entity.ArmorStand;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.metadata.FixedMetadataValue;
 import org.jetbrains.annotations.NotNull;
 
 public final class CommandHandler implements CommandExecutor, TabCompleter {
+   private static final Pattern SAFE_KEY = Pattern.compile("^[a-zA-Z0-9_-]+$");
    private final AegisCore plugin;
-   private final Map<UUID, UUID> lastMsg = new HashMap();
-   private final Set<UUID> afk = new HashSet();
+   private final Map<UUID, UUID> lastMsg = new HashMap<>();
 
    public CommandHandler(AegisCore plugin) {
       this.plugin = plugin;
@@ -247,7 +250,9 @@ public final class CommandHandler implements CommandExecutor, TabCompleter {
    private void sethome(CommandSender sender, String[] args) {
       if (sender instanceof Player p) {
          String name = args.length >= 1 ? args[0] : "home";
-         if (!this.plugin.homes().set(p, name)) {
+         if (!SAFE_KEY.matcher(name).matches()) {
+            p.sendMessage(Text.c("&cHome names may only use letters, numbers, '-' and '_'."));
+         } else if (!this.plugin.homes().set(p, name)) {
             p.sendMessage(Text.c("&cHome limit reached. Use /delhome first."));
          } else {
             p.sendMessage(Text.c("&aHome &6" + name + " &aset."));
@@ -382,17 +387,7 @@ public final class CommandHandler implements CommandExecutor, TabCompleter {
 
    private void sit(CommandSender sender) {
       if (sender instanceof Player p) {
-         Location below = p.getLocation().clone().subtract((double)0.0F, 0.3, (double)0.0F);
-         ArmorStand seat = (ArmorStand)p.getWorld().spawn(below, ArmorStand.class, (s) -> {
-            s.setInvisible(true);
-            s.setMarker(true);
-            s.setGravity(false);
-            s.setInvulnerable(true);
-            s.customName(Text.c("&8sit"));
-            s.setCustomNameVisible(false);
-         });
-         seat.addPassenger(p);
-         p.sendMessage(Text.c("&7Sat down. Jump or /sit again to stand."));
+         this.plugin.utilities().sit(p);
       }
    }
 
@@ -411,8 +406,12 @@ public final class CommandHandler implements CommandExecutor, TabCompleter {
             return;
          }
 
-         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "tick rate " + rate);
-         sender.sendMessage(Text.c("&aTick rate set to &6" + rate));
+         if (Float.isFinite(rate) && !(rate < 1.0F) && !(rate > 10000.0F)) {
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "tick rate " + rate);
+            sender.sendMessage(Text.c("&aTick rate set to &6" + rate));
+         } else {
+            sender.sendMessage(Text.c("&cTick rate must be a finite number between 1 and 10000."));
+         }
       }
    }
 
@@ -483,6 +482,9 @@ public final class CommandHandler implements CommandExecutor, TabCompleter {
          } else {
             boolean now = this.plugin.utilities().toggleGod(target);
             target.sendMessage(Text.c(now ? "&aGod mode enabled." : "&7God mode disabled."));
+            if (!sender.equals(target)) {
+               sender.sendMessage(Text.c((now ? "&aEnabled" : "&7Disabled") + " god mode for &6" + target.getName()));
+            }
          }
       }
    }
@@ -535,10 +537,11 @@ public final class CommandHandler implements CommandExecutor, TabCompleter {
 
    private void afk(CommandSender sender) {
       if (sender instanceof Player p) {
-         if (this.afk.remove(p.getUniqueId())) {
+         if (p.hasMetadata("aegiscore_afk")) {
+            p.removeMetadata("aegiscore_afk", this.plugin);
             Bukkit.getServer().broadcast(Text.c("&7" + p.getName() + " is no longer AFK."));
          } else {
-            this.afk.add(p.getUniqueId());
+            p.setMetadata("aegiscore_afk", new FixedMetadataValue(this.plugin, true));
             Bukkit.getServer().broadcast(Text.c("&7" + p.getName() + " is now AFK."));
          }
 
@@ -683,7 +686,7 @@ public final class CommandHandler implements CommandExecutor, TabCompleter {
             if (target == null) {
                sender.sendMessage(Text.c("&cNo such player online."));
             } else {
-               target.getInventory().addItem(new ItemStack[]{this.plugin.lootBoxes().make(type)});
+               target.getInventory().addItem(new ItemStack[]{this.plugin.lootBoxes().make(type)}).values().forEach((o) -> target.getWorld().dropItem(target.getLocation(), o));
                String var10001 = type.name();
                sender.sendMessage(Text.c("&aGave a &6" + var10001 + " &abox to &6" + target.getName()));
             }
@@ -728,6 +731,8 @@ public final class CommandHandler implements CommandExecutor, TabCompleter {
                   if (this.plugin.itemLimiter().getLimit(type) >= 0) {
                      this.plugin.itemLimiter().removeLimit(type);
                      player.sendMessage(Text.c("&aRemoved limit for &6" + type.name()));
+                  } else {
+                     player.sendMessage(Text.c("&7No limit is set for &6" + type.name()));
                   }
 
                   return;
@@ -841,7 +846,7 @@ public final class CommandHandler implements CommandExecutor, TabCompleter {
                player.getInventory().addItem(new ItemStack[]{string.clone()}).values().forEach((o) -> player.getWorld().dropItem(player.getLocation(), o));
             }
 
-            player.getInventory().addItem(new ItemStack[]{new ItemStack(Material.STRING, 50)});
+            player.getInventory().addItem(new ItemStack[]{new ItemStack(Material.STRING, 50)}).values().forEach((o) -> player.getWorld().dropItem(player.getLocation(), o));
             player.sendMessage(Text.c("&aHere's your string!"));
          }
       }
@@ -856,6 +861,11 @@ public final class CommandHandler implements CommandExecutor, TabCompleter {
          } else {
             String sub = args[0].toLowerCase(Locale.ROOT);
             if (sub.equals("create") && this.admin(sender) && args.length >= 2) {
+               if (!SAFE_KEY.matcher(args[1]).matches()) {
+                  player.sendMessage(Text.c("&cKit names may only use letters, numbers, '-' and '_'."));
+                  return;
+               }
+
                this.plugin.kits().createOrGet(args[1]);
                this.plugin.kits().save();
                player.sendMessage(Text.c("&aCreated kit &6" + args[1].toLowerCase() + "&a. Shift-click it in /kit to edit."));
@@ -899,24 +909,163 @@ public final class CommandHandler implements CommandExecutor, TabCompleter {
             this.plugin.settings().reload();
             this.plugin.kits().load();
             this.plugin.recipes().load();
+            this.plugin.anvilRecipes().load();
             this.plugin.brewingRecipes().load();
             this.plugin.homes().load();
             this.plugin.modCatalog().load();
             this.plugin.serverRules().applyAll();
             sender.sendMessage(Text.c("&aAegisCore reloaded."));
-         } else if (args.length >= 2 && args[0].equalsIgnoreCase("recipe") && sender instanceof Player) {
-            Player player = (Player)sender;
+         } else if (args.length >= 3 && args[0].equalsIgnoreCase("set")) {
+            String key = args[1];
+            if (!this.plugin.getConfig().contains(key) || this.plugin.getConfig().isConfigurationSection(key)) {
+               sender.sendMessage(Text.c("&cUnknown setting key: &6" + key));
+               return;
+            }
+
+            Object current = this.plugin.getConfig().get(key);
+            String raw = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
+            if (current instanceof Boolean) {
+               if (!raw.equalsIgnoreCase("true") && !raw.equalsIgnoreCase("false")) {
+                  sender.sendMessage(Text.c("&cExpected true or false for &6" + key));
+                  return;
+               }
+
+               this.plugin.settings().setBool(key, Boolean.parseBoolean(raw));
+            } else if (current instanceof Integer || current instanceof Long) {
+               try {
+                  this.plugin.settings().setInt(key, Integer.parseInt(raw));
+               } catch (NumberFormatException var10) {
+                  sender.sendMessage(Text.c("&cExpected a whole number for &6" + key));
+                  return;
+               }
+            } else if (current instanceof Number) {
+               try {
+                  double val = Double.parseDouble(raw);
+                  if (!Double.isFinite(val)) {
+                     sender.sendMessage(Text.c("&cExpected a finite number for &6" + key));
+                     return;
+                  }
+
+                  this.plugin.settings().setDouble(key, val);
+               } catch (NumberFormatException var11) {
+                  sender.sendMessage(Text.c("&cExpected a number for &6" + key));
+                  return;
+               }
+            } else {
+               this.plugin.settings().setString(key, raw);
+            }
+
+            sender.sendMessage(Text.c("&aSet &6" + key + " &ato &f" + raw));
+         } else if (args.length >= 2 && args[0].equalsIgnoreCase("recipe") && sender instanceof Player player) {
+            if (!SAFE_KEY.matcher(args[1]).matches()) {
+               player.sendMessage(Text.c("&cRecipe names may only use letters, numbers, '-' and '_'."));
+               return;
+            }
+
             this.plugin.recipes().createOrGet(args[1]);
             this.plugin.recipes().save();
             this.plugin.menus().openRecipeEdit(player, args[1]);
-         } else if (args.length >= 4 && args[0].equalsIgnoreCase("brew") && sender instanceof Player) {
-            Player player = (Player)sender;
+         } else if (args.length >= 4 && args[0].equalsIgnoreCase("anvil") && sender instanceof Player player) {
+            if (!SAFE_KEY.matcher(args[1]).matches()) {
+               player.sendMessage(Text.c("&cRecipe names may only use letters, numbers, '-' and '_'."));
+               return;
+            }
+
+            Material first = Material.matchMaterial(args[2]);
+            Material second = Material.matchMaterial(args[3]);
+            if (first == null || second == null) {
+               player.sendMessage(Text.c("&cUnknown material in arg 3 or 4."));
+               return;
+            }
+
+            int cost = 5;
+            if (args.length >= 5) {
+               try {
+                  cost = Integer.parseInt(args[4]);
+                  if (cost < 0) {
+                     player.sendMessage(Text.c("&cCost must be 0 or higher."));
+                     return;
+                  }
+               } catch (NumberFormatException var12) {
+                  player.sendMessage(Text.c("&cCost must be a whole number."));
+                  return;
+               }
+            }
+
+            ItemStack held = player.getInventory().getItemInMainHand();
+            if (held != null && !held.getType().isAir()) {
+               String id = args[1].toLowerCase(Locale.ROOT);
+               this.plugin.anvilRecipes().put(new AnvilRecipeManager.AnvilRecipe(id, first, second, held.clone(), cost));
+               player.sendMessage(Text.c("&aSaved anvil recipe &6" + id));
+            } else {
+               player.sendMessage(Text.c("&cHold the result item in your main hand."));
+            }
+         } else if (args.length >= 2 && args[0].equalsIgnoreCase("anvildel")) {
+            this.plugin.anvilRecipes().delete(args[1]);
+            sender.sendMessage(Text.c("&cDeleted anvil recipe &6" + args[1]));
+         } else if (args.length >= 3 && args[0].equalsIgnoreCase("smelt") && sender instanceof Player player) {
+            if (!SAFE_KEY.matcher(args[1]).matches()) {
+               player.sendMessage(Text.c("&cRecipe names may only use letters, numbers, '-' and '_'."));
+               return;
+            }
+
+            Material input = Material.matchMaterial(args[2]);
+            if (input == null) {
+               player.sendMessage(Text.c("&cUnknown input material."));
+               return;
+            }
+
+            float xp = 0.1F;
+            if (args.length >= 4) {
+               try {
+                  xp = Float.parseFloat(args[3]);
+                  if (!Float.isFinite(xp) || xp < 0.0F) {
+                     player.sendMessage(Text.c("&cExperience must be 0 or higher."));
+                     return;
+                  }
+               } catch (NumberFormatException var13) {
+                  player.sendMessage(Text.c("&cExperience must be a number."));
+                  return;
+               }
+            }
+
+            int ticks = 200;
+            if (args.length >= 5) {
+               try {
+                  ticks = Integer.parseInt(args[4]);
+                  if (ticks < 1) {
+                     player.sendMessage(Text.c("&cCook ticks must be at least 1."));
+                     return;
+                  }
+               } catch (NumberFormatException var14) {
+                  player.sendMessage(Text.c("&cCook ticks must be a whole number."));
+                  return;
+               }
+            }
+
+            ItemStack held = player.getInventory().getItemInMainHand();
+            if (held != null && !held.getType().isAir()) {
+               String id = args[1].toLowerCase(Locale.ROOT);
+               this.plugin.recipes().putSmelt(new RecipeManager.SmeltRecipe(id, input, held.clone(), xp, ticks));
+               player.sendMessage(Text.c("&aSaved smelt recipe &6" + id));
+            } else {
+               player.sendMessage(Text.c("&cHold the result item in your main hand."));
+            }
+         } else if (args.length >= 2 && args[0].equalsIgnoreCase("smeltdel")) {
+            this.plugin.recipes().deleteSmelt(args[1]);
+            sender.sendMessage(Text.c("&cDeleted smelt recipe &6" + args[1]));
+         } else if (args.length >= 4 && args[0].equalsIgnoreCase("brew") && sender instanceof Player player) {
+            if (!SAFE_KEY.matcher(args[1]).matches()) {
+               player.sendMessage(Text.c("&cRecipe names may only use letters, numbers, '-' and '_'."));
+               return;
+            }
+
             Material ing = Material.matchMaterial(args[2]);
             Material base = Material.matchMaterial(args[3]);
             if (ing != null && base != null) {
                ItemStack held = player.getInventory().getItemInMainHand();
                if (held != null && !held.getType().isAir()) {
-                  this.plugin.brewingRecipes().put(new BrewingRecipeManager.BrewingRecipe(args[1].toLowerCase(), ing, base, held.clone()));
+                  this.plugin.brewingRecipes().put(new BrewingRecipeManager.BrewingRecipe(args[1].toLowerCase(Locale.ROOT), ing, base, held.clone()));
                   player.sendMessage(Text.c("&aSaved brewing recipe &6" + args[1]));
                } else {
                   player.sendMessage(Text.c("&cHold the result item in your main hand."));
@@ -928,7 +1077,7 @@ public final class CommandHandler implements CommandExecutor, TabCompleter {
             this.plugin.brewingRecipes().delete(args[1]);
             sender.sendMessage(Text.c("&cDeleted brewing recipe &6" + args[1]));
          } else {
-            sender.sendMessage(Text.c("&6AegisCore &7- &f/aegiscore reload | recipe <name> | brew <name> <ingredient> <base> | brewdel <name>"));
+            sender.sendMessage(Text.c("&6AegisCore &7- &f/aegiscore reload | set <key> <value> | recipe <name> | anvil <name> <first> <second> [cost] | anvildel <name> | smelt <name> <input> [xp] [ticks] | smeltdel <name> | brew <name> <ingredient> <base> | brewdel <name>"));
          }
       }
    }
@@ -940,27 +1089,94 @@ public final class CommandHandler implements CommandExecutor, TabCompleter {
             case "invsee":
             case "endersee":
             case "invrollback":
-               List<String> names = new ArrayList();
-
-               for(Player p : Bukkit.getOnlinePlayers()) {
-                  names.add(p.getName());
-               }
-
-               return names;
+            case "tpa":
+            case "heal":
+            case "fly":
+            case "god":
+            case "feed":
+            case "freeze":
+            case "sudo":
+            case "mute":
+               return this.onlineNames();
+            case "lootbox":
+               return this.admin(sender) ? List.of("ancient", "tipped", "item") : Collections.emptyList();
             case "kit":
-               List<String> options = new ArrayList();
+               List<String> options = new ArrayList<>();
                if (this.admin(sender)) {
                   options.add("create");
                   options.add("delete");
+                  options.add("give");
                }
 
                this.plugin.kits().all().forEach((k) -> options.add(k.name()));
                return options;
             case "aegiscore":
-               return List.of("reload", "recipe");
+               return this.admin(sender) ? List.of("reload", "set", "recipe", "anvil", "anvildel", "smelt", "smeltdel", "brew", "brewdel") : Collections.emptyList();
          }
+      } else if (args.length == 2) {
+         if (name.equals("lootbox") && this.admin(sender)) {
+            return this.onlineNames();
+         }
+
+         if (name.equals("kit") && this.admin(sender) && (args[0].equalsIgnoreCase("delete") || args[0].equalsIgnoreCase("give"))) {
+            List<String> kits = new ArrayList<>();
+            this.plugin.kits().all().forEach((k) -> kits.add(k.name()));
+            return kits;
+         }
+
+         if (name.equals("aegiscore") && this.admin(sender)) {
+            String sub = args[0].toLowerCase(Locale.ROOT);
+            if (sub.equals("set")) {
+               List<String> keys = new ArrayList<>();
+               this.collectLeafKeys("", this.plugin.getConfig(), keys);
+               return keys;
+            }
+
+            if (sub.equals("anvildel")) {
+               List<String> out = new ArrayList<>();
+               this.plugin.anvilRecipes().all().forEach((r) -> out.add(r.name()));
+               return out;
+            }
+
+            if (sub.equals("smeltdel")) {
+               List<String> out = new ArrayList<>();
+               this.plugin.recipes().allSmelt().forEach((r) -> out.add(r.name()));
+               return out;
+            }
+
+            if (sub.equals("brewdel")) {
+               List<String> out = new ArrayList<>();
+               this.plugin.brewingRecipes().all().forEach((r) -> out.add(r.name()));
+               return out;
+            }
+         }
+      } else if (args.length == 3 && name.equals("kit") && this.admin(sender) && args[0].equalsIgnoreCase("give")) {
+         return this.onlineNames();
       }
 
       return Collections.emptyList();
+   }
+
+   private List<String> onlineNames() {
+      List<String> names = new ArrayList<>();
+
+      for(Player p : Bukkit.getOnlinePlayers()) {
+         names.add(p.getName());
+      }
+
+      return names;
+   }
+
+   private void collectLeafKeys(String prefix, ConfigurationSection sec, List<String> out) {
+      for(String key : sec.getKeys(false)) {
+         String full = prefix.isEmpty() ? key : prefix + "." + key;
+         Object v = sec.get(key);
+         if (v instanceof ConfigurationSection sub) {
+            this.collectLeafKeys(full, sub, out);
+         } else {
+            out.add(full);
+         }
+      }
+
    }
 }

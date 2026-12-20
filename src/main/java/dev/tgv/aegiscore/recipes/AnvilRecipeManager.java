@@ -15,6 +15,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.inventory.AnvilInventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.view.AnvilView;
 
 public final class AnvilRecipeManager implements Listener {
    private final AegisCore plugin;
@@ -102,7 +103,10 @@ public final class AnvilRecipeManager implements Listener {
          for(AnvilRecipe r : this.recipes.values()) {
             if (r.first() == left.getType() && r.second() == right.getType()) {
                event.setResult(r.result().clone());
-               inv.setRepairCost(r.cost());
+               AnvilView view = event.getView();
+               int cost = Math.max(0, r.cost());
+               view.setMaximumRepairCost(Math.max(40, cost + 1));
+               view.setRepairCost(cost);
                return;
             }
          }

@@ -28,7 +28,9 @@ public final class MaceShieldListener implements Listener {
       return item != null && item.getType().getKey().getKey().contains("spear");
    }
 
-   @EventHandler
+   @EventHandler(
+      ignoreCancelled = true
+   )
    public void onCraft(CraftItemEvent event) {
       if (event.getRecipe().getResult().getType() == Material.MACE) {
          if (this.plugin.settings().bool("options.ban-mace")) {
@@ -101,7 +103,9 @@ public final class MaceShieldListener implements Listener {
                }
 
                int cd = this.plugin.settings().getInt("numbers.mace-cooldown");
-               attacker.setCooldown(Material.MACE, cd * 20);
+               if (cd > 0) {
+                  attacker.setCooldown(Material.MACE, cd * 20);
+               }
             }
 
             if (this.plugin.settings().bool("mace-damage-limiter.enabled")) {
@@ -126,7 +130,14 @@ public final class MaceShieldListener implements Listener {
                   boolean axe = weaponKey.endsWith("_axe");
                   if (this.isMace(var8) && this.plugin.settings().bool("options.mace-stuns-shield") || axe) {
                      int ticks = (int)(this.plugin.settings().getDouble("numbers.shield-cooldown") * (double)20.0F);
-                     this.plugin.getServer().getScheduler().runTaskLater(this.plugin, () -> victim.setCooldown(Material.SHIELD, ticks), 1L);
+                     if (ticks > 0) {
+                        this.plugin.getServer().getScheduler().runTaskLater(this.plugin, () -> {
+                           if (victim.isOnline()) {
+                              victim.setCooldown(Material.SHIELD, ticks);
+                           }
+
+                        }, 1L);
+                     }
                   }
                }
             }

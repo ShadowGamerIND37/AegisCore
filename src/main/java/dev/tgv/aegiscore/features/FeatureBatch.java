@@ -4,8 +4,8 @@ import dev.tgv.aegiscore.AegisCore;
 import dev.tgv.aegiscore.config.Settings;
 import dev.tgv.aegiscore.util.Text;
 import io.papermc.paper.event.player.AsyncChatEvent;
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.text.Component;
@@ -55,9 +56,11 @@ import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.view.AnvilView;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -65,11 +68,13 @@ import org.bukkit.projectiles.ProjectileSource;
 
 public final class FeatureBatch implements Listener {
    private final AegisCore plugin;
-   private final Map<UUID, Queue<Long>> chatTimestamps = new HashMap();
-   private final Set<UUID> pvpOff = new HashSet();
-   private final Set<UUID> muted = new HashSet();
-   private final Map<UUID, Long> deathBans = new HashMap();
-   private final Map<UUID, Long> lastMove = new HashMap();
+   private final Map<UUID, Queue<Long>> chatTimestamps = new ConcurrentHashMap<>();
+   private final Set<UUID> pvpOff = ConcurrentHashMap.newKeySet();
+   private final Set<UUID> muted = ConcurrentHashMap.newKeySet();
+   private final Map<UUID, Long> deathBans = new ConcurrentHashMap<>();
+   private final Map<UUID, Long> lastMove = new ConcurrentHashMap<>();
+   private Location recentPlayerDeathLoc;
+   private long recentPlayerDeathTick = -1L;
 
    public FeatureBatch(AegisCore plugin) {
       this.plugin = plugin;
@@ -93,25 +98,40 @@ public final class FeatureBatch implements Listener {
 
    @EventHandler
    public void onDeathBan(PlayerDeathEvent event) {
+      if (this.plugin.settings().bool("immortal-death-drops.enabled") && this.plugin.settings().bool("immortal-death-drops.only-player-deaths")) {
+         this.recentPlayerDeathLoc = event.getEntity().getLocation().clone();
+         this.recentPlayerDeathTick = Bukkit.getCurrentTick();
+      }
+
       if (this.plugin.settings().bool("death-ban.enabled")) {
          Player p = event.getEntity();
-         long ms = (long)this.plugin.settings().getInt("death-ban.duration-minutes") * 60000L;
+         int minutes = Math.max(1, this.plugin.settings().getInt("death-ban.duration-minutes"));
+         long ms = (long)minutes * 60000L;
          this.deathBans.put(p.getUniqueId(), System.currentTimeMillis() + ms);
          Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
-            Settings var10001 = this.plugin.settings();
-            p.kick(Text.c("&cYou died. &7Try again in &6" + var10001.getInt("death-ban.duration-minutes") + " minutes&7."));
+            if (p.isOnline()) {
+               p.kick(Text.c("&cYou died. &7Try again in &6" + minutes + " minutes&7."));
+            }
+
          }, 20L);
       }
    }
 
    @EventHandler
-   public void onJoinCheckDeathBan(PlayerJoinEvent event) {
-      Long until = (Long)this.deathBans.get(event.getPlayer().getUniqueId());
+   public void onJoinInitAfk(PlayerJoinEvent event) {
+      this.lastMove.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
+   }
+
+   @EventHandler(
+      priority = EventPriority.HIGHEST
+   )
+   public void onLoginCheckDeathBan(PlayerLoginEvent event) {
+      Long until = this.deathBans.get(event.getPlayer().getUniqueId());
       if (until != null) {
          long left = until - System.currentTimeMillis();
          if (left > 0L) {
             long mins = (left + 59999L) / 60000L;
-            event.getPlayer().kick(Text.c("&cDeath ban: &6" + mins + "m &cleft."));
+            event.disallow(PlayerLoginEvent.Result.KICK_BANNED, Text.c("&cDeath ban: &6" + mins + "m &cleft."));
          } else {
             this.deathBans.remove(event.getPlayer().getUniqueId());
          }
@@ -126,17 +146,25 @@ public final class FeatureBatch implements Listener {
       if (this.plugin.settings().bool("void-protection.enabled")) {
          if (event.getCause() == DamageCause.VOID) {
             Entity var3 = event.getEntity();
-            if (var3 instanceof Player) {
-               Player p = (Player)var3;
+            if (var3 instanceof Player p) {
                event.setCancelled(true);
-               int var6 = this.plugin.settings().getInt("void-protection.teleport-up-to-y");
-               Location loc = p.getLocation();
-               loc.setY((double)var6);
-               int highest = loc.getWorld().getHighestBlockYAt(loc.getBlockX(), loc.getBlockZ());
-               if (highest > 0) {
-                  loc.setY((double)Math.max(var6, highest + 1));
+               int targetY = this.plugin.settings().getInt("void-protection.teleport-up-to-y");
+               Location loc = p.getLocation().clone();
+               World world = loc.getWorld();
+               if (world == null) {
+                  return;
                }
 
+               int clampedY = Math.max(world.getMinHeight() + 1, Math.min(world.getMaxHeight() - 2, targetY));
+               if (world.getEnvironment() == Environment.NETHER) {
+                  clampedY = Math.min(clampedY, 120);
+                  loc.setY((double)clampedY);
+               } else {
+                  int highest = world.getHighestBlockYAt(loc.getBlockX(), loc.getBlockZ());
+                  loc.setY((double)(highest > world.getMinHeight() ? Math.max(clampedY, highest + 1) : clampedY));
+               }
+
+               p.setFallDistance(0.0F);
                p.teleport(loc);
                p.sendMessage(Text.c("&7Void protection pulled you back up."));
             }
@@ -147,21 +175,18 @@ public final class FeatureBatch implements Listener {
    @EventHandler
    public void onTotem(EntityResurrectEvent event) {
       if (this.plugin.settings().bool("totem-effects.enabled")) {
-         LivingEntity var3 = event.getEntity();
-         if (var3 instanceof LivingEntity) {
-            LivingEntity living = var3;
-            if (!event.isCancelled()) {
-               Collection<PotionEffect> active = var3.getActivePotionEffects();
-               if (!active.isEmpty()) {
-                  Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
-                     if (living.isValid()) {
-                        for(PotionEffect e : active) {
-                           living.addPotionEffect(e);
-                        }
-
+         LivingEntity living = event.getEntity();
+         if (!event.isCancelled()) {
+            List<PotionEffect> active = new ArrayList<>(living.getActivePotionEffects());
+            if (!active.isEmpty()) {
+               Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
+                  if (living.isValid()) {
+                     for(PotionEffect e : active) {
+                        living.addPotionEffect(e);
                      }
-                  }, 2L);
-               }
+
+                  }
+               }, 2L);
             }
          }
       }
@@ -171,8 +196,10 @@ public final class FeatureBatch implements Listener {
    public void onAnvil(PrepareAnvilEvent event) {
       if (this.plugin.settings().bool("anvil-fix.too-expensive")) {
          if (event.getResult() != null) {
-            if (event.getInventory().getRepairCost() > 39) {
-               event.getInventory().setRepairCost(39);
+            AnvilView view = event.getView();
+            view.setMaximumRepairCost(Integer.MAX_VALUE);
+            if (view.getRepairCost() > 39) {
+               view.setRepairCost(39);
             }
 
          }
@@ -183,12 +210,18 @@ public final class FeatureBatch implements Listener {
    public void onFallingSpawn(EntitySpawnEvent event) {
       if (this.plugin.settings().bool("no-falling-blocks.enabled")) {
          Entity var3 = event.getEntity();
-         if (var3 instanceof FallingBlock) {
-            FallingBlock fb = (FallingBlock)var3;
-            Location loc = fb.getLocation();
+         if (var3 instanceof FallingBlock fb) {
+            Location loc = fb.getLocation().clone();
             Material mat = fb.getBlockData().getMaterial();
             event.setCancelled(true);
-            Bukkit.getScheduler().runTask(this.plugin, () -> loc.getBlock().setType(mat));
+            if (!mat.isAir()) {
+               Bukkit.getScheduler().runTask(this.plugin, () -> {
+                  if (loc.getBlock().getType().isAir()) {
+                     loc.getBlock().setType(mat);
+                  }
+
+               });
+            }
          }
 
       }
@@ -207,6 +240,17 @@ public final class FeatureBatch implements Listener {
    @EventHandler
    public void onItemSpawn(ItemSpawnEvent event) {
       if (this.plugin.settings().bool("immortal-death-drops.enabled")) {
+         if (this.plugin.settings().bool("immortal-death-drops.only-player-deaths")) {
+            if (this.recentPlayerDeathLoc == null || this.recentPlayerDeathTick != (long)Bukkit.getCurrentTick()) {
+               return;
+            }
+
+            Location itemLoc = event.getLocation();
+            if (itemLoc.getWorld() == null || !itemLoc.getWorld().equals(this.recentPlayerDeathLoc.getWorld()) || itemLoc.distanceSquared(this.recentPlayerDeathLoc) > 9.0) {
+               return;
+            }
+         }
+
          Item item = event.getEntity();
 
          try {
@@ -283,12 +327,12 @@ public final class FeatureBatch implements Listener {
             Set<ExperienceOrb> merged = new HashSet();
 
             for(ExperienceOrb a : orbs) {
-               if (!merged.contains(a)) {
+               if (!a.isDead() && !merged.contains(a)) {
                   int combined = a.getExperience();
                   Location loc = a.getLocation();
 
                   for(ExperienceOrb b : orbs) {
-                     if (a != b && !merged.contains(b) && b.getLocation().distanceSquared(loc) <= rSq) {
+                     if (a != b && !b.isDead() && !merged.contains(b) && b.getLocation().distanceSquared(loc) <= rSq) {
                         combined += b.getExperience();
                         merged.add(b);
                         b.remove();
@@ -358,9 +402,8 @@ public final class FeatureBatch implements Listener {
          Player attacker = var10000;
          if (attacker != null) {
             Entity var8 = event.getEntity();
-            if (var8 instanceof Player) {
-               Player victim = (Player)var8;
-               if (this.pvpOff.contains(attacker.getUniqueId()) || this.pvpOff.contains(victim.getUniqueId())) {
+            if (var8 instanceof Player victim) {
+               if (!attacker.equals(victim) && (this.pvpOff.contains(attacker.getUniqueId()) || this.pvpOff.contains(victim.getUniqueId()))) {
                   event.setCancelled(true);
                   attacker.sendMessage(Text.c("&cOne of you has PvP disabled."));
                }
@@ -420,7 +463,7 @@ public final class FeatureBatch implements Listener {
    public void onExplosion(EntityExplodeEvent event) {
       if (this.plugin.settings().bool("ban-rules.explosives")) {
          EntityType t = event.getEntityType();
-         if (t == EntityType.TNT || t == EntityType.CREEPER || t == EntityType.END_CRYSTAL || t == EntityType.WIND_CHARGE) {
+         if (t == EntityType.TNT || t == EntityType.TNT_MINECART || t == EntityType.CREEPER || t == EntityType.END_CRYSTAL || t == EntityType.WIND_CHARGE) {
             event.setCancelled(true);
          }
 
@@ -548,7 +591,7 @@ public final class FeatureBatch implements Listener {
 
    @EventHandler
    public void onMove(PlayerMoveEvent event) {
-      if (event.getFrom().getBlockX() != event.getTo().getBlockX() || event.getFrom().getBlockZ() != event.getTo().getBlockZ()) {
+      if (event.getTo() != null && (event.getFrom().getBlockX() != event.getTo().getBlockX() || event.getFrom().getBlockZ() != event.getTo().getBlockZ())) {
          this.lastMove.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
          if (event.getPlayer().hasMetadata("aegiscore_afk")) {
             event.getPlayer().removeMetadata("aegiscore_afk", this.plugin);

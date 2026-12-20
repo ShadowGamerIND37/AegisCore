@@ -1,11 +1,11 @@
 package dev.tgv.aegiscore.gui;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class SearchState {
-   private final Map<UUID, Long> awaiting = new HashMap();
+   private final Map<UUID, Long> awaiting = new ConcurrentHashMap<>();
 
    public void beginSearch(UUID player) {
       this.awaiting.put(player, System.currentTimeMillis());

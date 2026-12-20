@@ -123,7 +123,7 @@ public final class EnvironmentListener implements Listener {
 
    @EventHandler
    public void onAnvil(PrepareAnvilEvent event) {
-      if (this.plugin.settings().bool("options.neth-ban")) {
+      if (this.plugin.settings().bool("options.neth-ban") && this.plugin.settings().bool("netherite-ban.block-anvil")) {
          ItemStack result = event.getResult();
          if (result != null && NETHERITE_GEAR.contains(result.getType())) {
             event.setResult((ItemStack)null);
@@ -134,7 +134,7 @@ public final class EnvironmentListener implements Listener {
 
    @EventHandler
    public void onSmithing(PrepareSmithingEvent event) {
-      if (this.plugin.settings().bool("options.neth-ban")) {
+      if (this.plugin.settings().bool("options.neth-ban") && this.plugin.settings().bool("netherite-ban.block-smithing")) {
          ItemStack result = event.getResult();
          if (result != null && NETHERITE_GEAR.contains(result.getType())) {
             event.setResult((ItemStack)null);

@@ -8,29 +8,34 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
-import net.md_5.bungee.api.ChatColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 
 public final class Utilities implements Listener {
    private final AegisCore plugin;
-   private final Set<UUID> god = new HashSet();
-   private final Set<UUID> frozen = new HashSet();
-   private final Map<UUID, Long> repairCooldowns = new HashMap();
-   private final Map<UUID, Location> lastDeath = new HashMap();
+   private final Set<UUID> god = new HashSet<>();
+   private final Set<UUID> frozen = new HashSet<>();
+   private final Map<UUID, Long> repairCooldowns = new HashMap<>();
+   private final Map<UUID, Location> lastDeath = new HashMap<>();
+   private final Map<UUID, ArmorStand> seats = new HashMap<>();
 
    public Utilities(AegisCore plugin) {
       this.plugin = plugin;
@@ -144,9 +149,64 @@ public final class Utilities implements Listener {
    }
 
    public Inventory openTrash(Player player) {
-      Inventory trash = Bukkit.createInventory(player, 36, Component.text("Trash — items here are deleted"));
+      TrashHolder holder = new TrashHolder();
+      Inventory trash = Bukkit.createInventory(holder, 36, Component.text("Trash — items here are deleted"));
+      holder.attach(trash);
       player.openInventory(trash);
       return trash;
+   }
+
+   public void sit(Player player) {
+      ArmorStand existing = this.seats.remove(player.getUniqueId());
+      if (existing != null) {
+         existing.eject();
+         existing.remove();
+         player.sendMessage(Text.c("&7You stood up."));
+         return;
+      }
+
+      Location below = player.getLocation().clone().subtract(0.0, 0.3, 0.0);
+      ArmorStand seat = player.getWorld().spawn(below, ArmorStand.class, (s) -> {
+         s.setInvisible(true);
+         s.setMarker(true);
+         s.setGravity(false);
+         s.setInvulnerable(true);
+         s.customName(Text.c("&8sit"));
+         s.setCustomNameVisible(false);
+      });
+      this.seats.put(player.getUniqueId(), seat);
+      seat.addPassenger(player);
+      player.sendMessage(Text.c("&7Sat down. Jump or /sit again to stand."));
+   }
+
+   @EventHandler
+   public void onDismount(EntityDismountEvent event) {
+      if (event.getEntity() instanceof Player p) {
+         ArmorStand seat = this.seats.get(p.getUniqueId());
+         if (seat != null && seat.equals(event.getDismounted())) {
+            this.seats.remove(p.getUniqueId());
+            seat.remove();
+         }
+      }
+   }
+
+   @EventHandler
+   public void onQuit(PlayerQuitEvent event) {
+      ArmorStand seat = this.seats.remove(event.getPlayer().getUniqueId());
+      if (seat != null) {
+         seat.remove();
+      }
+   }
+
+   public void cleanupSeats() {
+      for(ArmorStand seat : this.seats.values()) {
+         if (seat != null && seat.isValid()) {
+            seat.eject();
+            seat.remove();
+         }
+      }
+
+      this.seats.clear();
    }
 
    @EventHandler
@@ -179,11 +239,11 @@ public final class Utilities implements Listener {
 
    public void setNick(Player player, String rawNick) {
       int max = this.plugin.getConfig().getInt("utilities.nick-max-length", 16);
-      String stripped = ChatColor.stripColor(org.bukkit.ChatColor.translateAlternateColorCodes('&', rawNick));
+      Component display = Text.c(rawNick);
+      String stripped = PlainTextComponentSerializer.plainText().serialize(display);
       if (stripped.length() > max) {
          player.sendMessage(Text.c("&cNickname too long (max " + max + " chars)."));
       } else {
-         Component display = Text.c(rawNick);
          player.displayName(display);
          player.playerListName(display);
          player.sendMessage(Text.c("&aNick set."));
@@ -194,5 +254,17 @@ public final class Utilities implements Listener {
       player.displayName(Component.text(player.getName()));
       player.playerListName(Component.text(player.getName()));
       player.sendMessage(Text.c("&aNick cleared."));
+   }
+
+   public static final class TrashHolder implements InventoryHolder {
+      private Inventory inventory;
+
+      void attach(Inventory inventory) {
+         this.inventory = inventory;
+      }
+
+      public Inventory getInventory() {
+         return this.inventory;
+      }
    }
 }

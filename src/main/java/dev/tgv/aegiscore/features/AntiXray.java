@@ -2,6 +2,7 @@ package dev.tgv.aegiscore.features;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
+import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType.Play.Server;
 import com.github.retrooper.packetevents.protocol.world.chunk.BaseChunk;
@@ -29,8 +30,9 @@ import org.bukkit.event.block.BlockPlaceEvent;
 
 public final class AntiXray implements Listener {
    private final AegisCore plugin;
-   private final Set<Material> ores = EnumSet.noneOf(Material.class);
+   private volatile Set<Material> ores = Set.of();
    private volatile long oresVersion = -1L;
+   private PacketListenerCommon packetListener;
    private static final int[][] OFFSETS_6 = new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
 
    public AntiXray(AegisCore plugin) {
@@ -39,7 +41,7 @@ public final class AntiXray implements Listener {
    }
 
    private void register() {
-      PacketEvents.getAPI().getEventManager().registerListener(new PacketListenerAbstract() {
+      this.packetListener = PacketEvents.getAPI().getEventManager().registerListener(new PacketListenerAbstract() {
          public void onPacketSend(PacketSendEvent event) {
             if (AntiXray.this.plugin.settings().bool("anti-xray.enabled")) {
                if (event.getPacketType() == Server.CHUNK_DATA) {
@@ -53,6 +55,13 @@ public final class AntiXray implements Listener {
             }
          }
       });
+   }
+
+   public void unregister() {
+      if (this.packetListener != null) {
+         PacketEvents.getAPI().getEventManager().unregisterListener(this.packetListener);
+         this.packetListener = null;
+      }
    }
 
    private void rewrite(PacketSendEvent event) {
@@ -157,16 +166,17 @@ public final class AntiXray implements Listener {
       List<String> raw = this.plugin.getConfig().getStringList("anti-xray.hidden-blocks");
       long v = (long)raw.hashCode();
       if (v != this.oresVersion) {
-         this.oresVersion = v;
-         this.ores.clear();
+         Set<Material> next = EnumSet.noneOf(Material.class);
 
          for(String name : raw) {
             Material m = Material.matchMaterial(name);
             if (m != null) {
-               this.ores.add(m);
+               next.add(m);
             }
          }
 
+         this.ores = next;
+         this.oresVersion = v;
       }
    }
 
@@ -184,14 +194,18 @@ public final class AntiXray implements Listener {
       }
    }
 
-   @EventHandler
+   @EventHandler(
+      ignoreCancelled = true
+   )
    public void onBreak(BlockBreakEvent event) {
       if (this.plugin.settings().bool("anti-xray.enabled")) {
          this.revealNeighbours(event.getPlayer(), event.getBlock());
       }
    }
 
-   @EventHandler
+   @EventHandler(
+      ignoreCancelled = true
+   )
    public void onPlace(BlockPlaceEvent event) {
       if (this.plugin.settings().bool("anti-xray.enabled")) {
          this.revealNeighbours(event.getPlayer(), event.getBlock());

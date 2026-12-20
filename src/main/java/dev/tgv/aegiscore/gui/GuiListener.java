@@ -7,7 +7,10 @@ import dev.tgv.aegiscore.kits.Kit;
 import dev.tgv.aegiscore.recipes.CustomRecipe;
 import dev.tgv.aegiscore.util.Text;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -16,6 +19,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -25,6 +29,7 @@ public final class GuiListener implements Listener {
    private static final int RECIPE_RESULT = 24;
    private final AegisCore plugin;
    private final Menus menus;
+   private final Set<UUID> skipKitSaveOnClose = new HashSet<>();
    private int miniMapCycle = 0;
    private static final List<String> RITUAL_COLORS = List.of("&9Blue", "&eYellow", "&bAqua", "&dFuchsia", "&aLime", "&6Orange", "&5Purple", "&fWhite", "&0Black", "&7Gray", "&cRed", "&2Green");
 
@@ -163,6 +168,11 @@ public final class GuiListener implements Listener {
                            if (admin) {
                               this.recipes(player, slot, click);
                            }
+                           break;
+                        case VIEW_ONLY:
+                           if (slot == event.getInventory().getSize() - 1 && event.getCurrentItem() != null && event.getCurrentItem().getType() == Material.BARRIER) {
+                              player.closeInventory();
+                           }
                      }
 
                   }
@@ -172,10 +182,52 @@ public final class GuiListener implements Listener {
       }
    }
 
+   @EventHandler
+   public void onDrag(InventoryDragEvent event) {
+      InventoryHolder holder = event.getInventory().getHolder();
+      if (holder instanceof GuiHolder gui) {
+         GuiHolder.Menu menu = gui.menu();
+         if (menu != GuiHolder.Menu.KIT_EDIT && menu != GuiHolder.Menu.RECIPE_EDIT) {
+            event.setCancelled(true);
+            return;
+         }
+
+         int top = event.getInventory().getSize();
+         for(int raw : event.getRawSlots()) {
+            if (raw >= 0 && raw < top) {
+               if (menu == GuiHolder.Menu.KIT_EDIT) {
+                  if (raw >= 45) {
+                     event.setCancelled(true);
+                     return;
+                  }
+               } else if (!this.isEditableRecipeSlot(raw)) {
+                  event.setCancelled(true);
+                  return;
+               }
+            }
+         }
+      }
+   }
+
+   private boolean isEditableRecipeSlot(int raw) {
+      if (raw == 24) {
+         return true;
+      }
+
+      for(int g : RECIPE_GRID) {
+         if (g == raw) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
    private void addInt(String key, int step, int ltMax) {
       int v = this.plugin.settings().getInt(key);
       if (v < ltMax) {
-         this.plugin.settings().setInt(key, v + step);
+         int next = (int)Math.min((long)ltMax, (long)v + (long)step);
+         this.plugin.settings().setInt(key, next);
       }
 
    }
@@ -183,7 +235,8 @@ public final class GuiListener implements Listener {
    private void subInt(String key, int step, int gtMin) {
       int v = this.plugin.settings().getInt(key);
       if (v > gtMin) {
-         this.plugin.settings().setInt(key, v - step);
+         int next = (int)Math.max((long)gtMin, (long)v - (long)step);
+         this.plugin.settings().setInt(key, next);
       }
 
    }
@@ -191,7 +244,8 @@ public final class GuiListener implements Listener {
    private void addDouble(String key, double step, double ltMax) {
       double v = this.plugin.settings().getDouble(key);
       if (v < ltMax) {
-         this.plugin.settings().setDouble(key, v + step);
+         double next = Math.min(ltMax, (double)Math.round((v + step) * 100.0) / 100.0);
+         this.plugin.settings().setDouble(key, next);
       }
 
    }
@@ -199,7 +253,8 @@ public final class GuiListener implements Listener {
    private void subDouble(String key, double step, double gtMin) {
       double v = this.plugin.settings().getDouble(key);
       if (v > gtMin) {
-         this.plugin.settings().setDouble(key, v - step);
+         double next = Math.max(gtMin, (double)Math.round((v - step) * 100.0) / 100.0);
+         this.plugin.settings().setDouble(key, next);
       }
 
    }
@@ -662,13 +717,13 @@ public final class GuiListener implements Listener {
             return;
          case 15:
             if (this.left(c)) {
-               p.sendMessage(Text.c("&7Create an anvil recipe: &6/aegiscore anvil <name>"));
+               p.sendMessage(Text.c("&7Create an anvil recipe: &6/aegiscore anvil <name> <first> <second> [cost]"));
             }
 
             return;
          case 16:
             if (this.left(c)) {
-               p.sendMessage(Text.c("&7Create a smelt recipe: &6/aegiscore smelt <name>"));
+               p.sendMessage(Text.c("&7Create a smelt recipe: &6/aegiscore smelt <name> <input> [xp] [ticks]"));
             }
 
             return;
@@ -1415,10 +1470,10 @@ public final class GuiListener implements Listener {
                this.menus.openRecipes(p);
                break;
             case 21:
-               p.sendMessage(Text.c("&7Create an anvil recipe: &6/aegiscore anvil <name>"));
+               p.sendMessage(Text.c("&7Create an anvil recipe: &6/aegiscore anvil <name> <first> <second> [cost]"));
                break;
             case 22:
-               p.sendMessage(Text.c("&7Create a smelt recipe: &6/aegiscore smelt <name>"));
+               p.sendMessage(Text.c("&7Create a smelt recipe: &6/aegiscore smelt <name> <input> [xp] [ticks]"));
                break;
             case 23:
                this.menus.openMining(p);
@@ -2273,7 +2328,9 @@ public final class GuiListener implements Listener {
                   player.sendMessage(Text.c("&cKit &6" + name + " &cdeleted."));
                   break;
                case 53:
+                  this.skipKitSaveOnClose.add(player.getUniqueId());
                   player.closeInventory();
+                  player.sendMessage(Text.c("&7Cancelled kit edit."));
             }
          }
 
@@ -2302,6 +2359,10 @@ public final class GuiListener implements Listener {
       InventoryHolder var3 = event.getInventory().getHolder();
       if (var3 instanceof GuiHolder gui) {
          if (gui.menu() == GuiHolder.Menu.KIT_EDIT && gui.context() != null) {
+            if (this.skipKitSaveOnClose.remove(event.getPlayer().getUniqueId())) {
+               return;
+            }
+
             this.saveKit(event.getInventory(), gui.context());
          }
       }
@@ -2314,17 +2375,10 @@ public final class GuiListener implements Listener {
       } else {
          int raw = event.getRawSlot();
          int top = event.getInventory().getSize();
-         if (raw >= 0 && raw < top) {
-            boolean editable = raw == 24;
-
-            for(int g : RECIPE_GRID) {
-               if (g == raw) {
-                  editable = true;
-                  break;
-               }
-            }
-
-            if (!editable) {
+         if (raw >= top && event.isShiftClick()) {
+            event.setCancelled(true);
+         } else if (raw >= 0 && raw < top) {
+            if (!this.isEditableRecipeSlot(raw)) {
                event.setCancelled(true);
                String name = gui.context();
                if (raw == 23) {

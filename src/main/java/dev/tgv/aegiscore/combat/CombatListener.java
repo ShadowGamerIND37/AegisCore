@@ -44,15 +44,15 @@ public final class CombatListener implements Listener {
       }
    }
 
-   @EventHandler
+   @EventHandler(
+      ignoreCancelled = true
+   )
    public void onDamage(EntityDamageByEntityEvent event) {
       Entity var3 = event.getEntity();
       if (var3 instanceof Player victim) {
          Player attacker = this.attacker(event);
          if (attacker != null && !attacker.equals(victim)) {
-            if (!attacker.hasPermission("aegiscore.bypass.combat")) {
-               this.plugin.combat().tag(attacker, victim);
-            }
+            this.plugin.combat().tag(attacker, victim);
          }
       }
    }
@@ -94,7 +94,18 @@ public final class CombatListener implements Listener {
       if (this.plugin.settings().bool("combat.ban-commands")) {
          Player player = event.getPlayer();
          if (this.plugin.combat().isTagged(player)) {
-            String message = event.getMessage().toLowerCase(Locale.ROOT).substring(1).trim();
+            String raw = event.getMessage();
+            if (raw.length() <= 1) {
+               return;
+            }
+
+            String message = raw.toLowerCase(Locale.ROOT).substring(1).trim();
+            int firstSpace = message.indexOf(' ');
+            String cmdToken = firstSpace >= 0 ? message.substring(0, firstSpace) : message;
+            int colon = cmdToken.indexOf(':');
+            if (colon >= 0) {
+               message = message.substring(colon + 1);
+            }
 
             for(String blocked : BLOCKED_COMMANDS) {
                if (message.equals(blocked) || message.startsWith(blocked + " ")) {

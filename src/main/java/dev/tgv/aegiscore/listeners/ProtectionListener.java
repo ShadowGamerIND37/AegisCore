@@ -3,6 +3,7 @@ package dev.tgv.aegiscore.listeners;
 import dev.tgv.aegiscore.AegisCore;
 import dev.tgv.aegiscore.util.Text;
 import org.bukkit.Tag;
+import org.bukkit.World.Environment;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -96,8 +97,8 @@ public final class ProtectionListener implements Listener {
    public void onBed(PlayerInteractEvent event) {
       if (event.getAction() == Action.RIGHT_CLICK_BLOCK && event.getClickedBlock() != null) {
          if (this.plugin.settings().bool("options.ban-bed-bombing")) {
-            String world = event.getClickedBlock().getWorld().getName();
-            boolean dangerous = world.contains("world_nether") || world.contains("world_the_end");
+            Environment env = event.getClickedBlock().getWorld().getEnvironment();
+            boolean dangerous = env == Environment.NETHER || env == Environment.THE_END;
             if (dangerous && Tag.BEDS.isTagged(event.getClickedBlock().getType())) {
                event.setCancelled(true);
                event.getPlayer().sendMessage(Text.c("&cBed bombing is disabled!"));

@@ -3,6 +3,8 @@ package dev.tgv.aegiscore.features;
 import dev.tgv.aegiscore.AegisCore;
 import dev.tgv.aegiscore.util.SmallCaps;
 import dev.tgv.aegiscore.util.Text;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -24,10 +26,19 @@ import org.joml.Vector3f;
 
 public final class Rituals {
    private final AegisCore plugin;
+   private final List<ActiveRitual> active = new ArrayList<>();
    private static final Map<String, Color> COLORS;
 
    public Rituals(AegisCore plugin) {
       this.plugin = plugin;
+   }
+
+   public void cleanup() {
+      for(ActiveRitual r : new ArrayList<>(this.active)) {
+         r.abortAndRefund();
+      }
+
+      this.active.clear();
    }
 
    public void start(final Player player) {
@@ -61,9 +72,10 @@ public final class Rituals {
                id.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(0.5F, 0.5F, 0.5F), new AxisAngle4f()));
             });
             final Color color = (Color)COLORS.getOrDefault(this.plugin.settings().getString("ritual.color"), Color.BLUE);
-            final double radius = (double)this.plugin.settings().getInt("ritual.radius") / (double)2.0F;
-            final int totalSeconds = this.plugin.settings().getInt("ritual.duration") * 60;
-            (new BukkitRunnable() {
+            final double radius = (double)Math.max(1, this.plugin.settings().getInt("ritual.radius")) / (double)2.0F;
+            final int totalSeconds = Math.max(1, this.plugin.settings().getInt("ritual.duration")) * 60;
+            final ActiveRitual[] handle = new ActiveRitual[1];
+            BukkitRunnable task = new BukkitRunnable() {
                int ticks = totalSeconds * 20;
                float spin = 0.0F;
 
@@ -72,7 +84,7 @@ public final class Rituals {
                      int secondsLeft = this.ticks / 20;
                      int minutes = secondsLeft / 60;
                      int secs = secondsLeft % 60;
-                     String time = minutes + ":" + String.valueOf(secs < 10 ? "0" + secs : secs);
+                     String time = minutes + ":" + (secs < 10 ? "0" + secs : String.valueOf(secs));
                      timeDisplay.text(Text.c("&e" + time));
                      Rituals.this.plugin.bossBars().update(player, "ritual", "&dRitual: " + name, (double)secondsLeft, (double)totalSeconds, BarColor.PINK);
                      Rituals.this.drawSphere(loc, radius, color);
@@ -88,17 +100,80 @@ public final class Rituals {
                }
 
                private void finish() {
-                  loc.getWorld().strikeLightning(loc);
+                  if (handle[0] != null) {
+                     Rituals.this.active.remove(handle[0]);
+                  }
+
+                  if (loc.getWorld() != null) {
+                     loc.getWorld().strikeLightningEffect(loc);
+                  }
+
                   Rituals.this.plugin.getServer().broadcast(Text.c("&dThe Ritual for &6" + name + " &dhas ended!"));
                   Rituals.this.plugin.bossBars().delete(player, "ritual");
                   nameDisplay.remove();
                   timeDisplay.remove();
                   itemDisplay.remove();
-                  Rituals.this.plugin.getServer().getScheduler().runTaskLater(Rituals.this.plugin, () -> loc.getWorld().dropItem(loc, ritualItem), 20L);
+                  if (Rituals.this.plugin.isEnabled()) {
+                     Rituals.this.plugin.getServer().getScheduler().runTaskLater(Rituals.this.plugin, () -> {
+                        if (loc.getWorld() != null) {
+                           loc.getWorld().dropItem(loc, ritualItem);
+                        }
+
+                     }, 20L);
+                  } else if (loc.getWorld() != null) {
+                     loc.getWorld().dropItem(loc, ritualItem);
+                  }
                }
-            }).runTaskTimer(this.plugin, 0L, 2L);
+            };
+            handle[0] = new ActiveRitual(task, player, loc, ritualItem, nameDisplay, timeDisplay, itemDisplay);
+            this.active.add(handle[0]);
+            task.runTaskTimer(this.plugin, 0L, 2L);
          } else {
             player.sendMessage(Text.c("&cYou're not holding any item!"));
+         }
+      }
+   }
+
+   private final class ActiveRitual {
+      private final BukkitRunnable task;
+      private final Player player;
+      private final Location loc;
+      private final ItemStack item;
+      private final TextDisplay nameDisplay;
+      private final TextDisplay timeDisplay;
+      private final ItemDisplay itemDisplay;
+
+      private ActiveRitual(BukkitRunnable task, Player player, Location loc, ItemStack item, TextDisplay nameDisplay, TextDisplay timeDisplay, ItemDisplay itemDisplay) {
+         this.task = task;
+         this.player = player;
+         this.loc = loc;
+         this.item = item;
+         this.nameDisplay = nameDisplay;
+         this.timeDisplay = timeDisplay;
+         this.itemDisplay = itemDisplay;
+      }
+
+      private void abortAndRefund() {
+         try {
+            this.task.cancel();
+         } catch (IllegalStateException var2) {
+         }
+
+         Rituals.this.plugin.bossBars().delete(this.player, "ritual");
+         if (this.nameDisplay.isValid()) {
+            this.nameDisplay.remove();
+         }
+
+         if (this.timeDisplay.isValid()) {
+            this.timeDisplay.remove();
+         }
+
+         if (this.itemDisplay.isValid()) {
+            this.itemDisplay.remove();
+         }
+
+         if (this.loc.getWorld() != null) {
+            this.loc.getWorld().dropItem(this.loc, this.item);
          }
       }
    }

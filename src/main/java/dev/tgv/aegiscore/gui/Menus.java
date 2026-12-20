@@ -30,8 +30,8 @@ public final class Menus {
    }
 
    public void openHub(Player player) {
-      Inventory gui = Gui.chest(new GuiHolder(GuiHolder.Menu.HUB), 6, "          &8sᴍᴘᴜᴛɪʟs sᴇᴛᴛɪɴɢs");
-      gui.setItem(4, Items.of(Material.NETHER_STAR).name("&6&lsᴍᴘᴜᴛɪʟs").lore("&7ᴄʟɪᴄᴋ ᴀ ᴛɪʟᴇ ᴛᴏ ᴏᴘᴇɴ ɪᴛs sᴇᴛᴛɪɴɢs", "&7ʜᴏᴘᴘᴇʀ ʙᴏᴛᴛᴏᴍ-ʀɪɢʜᴛ = sᴇᴀʀᴄʜ", "", "&cᴄʀᴇᴅɪᴛs: ғᴀᴋᴇᴍᴏᴏɴ").build());
+      Inventory gui = Gui.chest(new GuiHolder(GuiHolder.Menu.HUB), 6, "          &8ᴀᴇɢɪsᴄᴏʀᴇ sᴇᴛᴛɪɴɢs");
+      gui.setItem(4, Items.of(Material.NETHER_STAR).name("&6&lᴀᴇɢɪsᴄᴏʀᴇ").lore("&7ᴄʟɪᴄᴋ ᴀ ᴛɪʟᴇ ᴛᴏ ᴏᴘᴇɴ ɪᴛs sᴇᴛᴛɪɴɢs", "&7ʜᴏᴘᴘᴇʀ ʙᴏᴛᴛᴏᴍ-ʀɪɢʜᴛ = sᴇᴀʀᴄʜ", "", "&cᴄʀᴇᴅɪᴛs: sʜᴀᴅᴏᴡɢᴀᴍᴇʀɪɴᴅ").build());
       gui.setItem(10, Items.of(Material.COMPASS).name("&6ᴄᴏᴍʙᴀᴛ").lore("&7ᴛᴀɢ · ɴᴏ ʀᴇsᴛᴏᴄᴋ · ʟᴏɢ ᴋɪʟʟ", "&7ᴛɪᴍᴇʀ · ᴅɪsᴘʟᴀʏ").build());
       gui.setItem(11, Items.of(Material.CLOCK).name("&6ᴄᴏᴏʟᴅᴏᴡɴs").lore("&7ᴡɪɴᴅ · sʜɪᴇʟᴅ · ɢᴀᴘ · ᴇɢᴀᴘ", "&7ᴘᴇᴀʀʟ · ʜᴇᴀʟ · ᴍᴀᴄᴇ").build());
       gui.setItem(12, Items.of(Material.MACE).name("&6ᴅᴀᴍᴀɢᴇ ʟɪᴍɪᴛᴇʀs").lore("&7ᴍᴀᴄᴇ / sᴘᴇᴀʀ ᴄᴀᴘs").build());
@@ -57,7 +57,7 @@ public final class Menus {
       gui.setItem(38, Items.of(Material.ENDER_PEARL).name("&6ᴛᴇʟᴇᴘᴏʀᴛ").lore("&7ᴛᴘᴀ: " + this.on("teleport.tpa-enabled"), "&7ʀᴛᴘ: " + this.on("teleport.rtp-enabled"), "&7ʙᴀᴄᴋ: " + this.on("teleport.back-enabled")).build());
       gui.setItem(39, Items.of(Material.OAK_SIGN).name("&6sᴇʀᴠᴇʀ").lore("&7ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ · ᴄʜᴀᴛ ꜰɪʟᴛᴇʀ", "&7sᴘᴀᴍ ʟɪᴍɪᴛ · ᴍᴜᴛᴇ").build());
       gui.setItem(40, Items.of(Material.LEAD).name("&6ᴜᴛɪʟɪᴛɪᴇs").lore("&7ʀᴇᴘᴀɪʀ · ꜰʟʏ sᴘᴇᴇᴅ · ᴍᴏᴛᴅ", "&7ᴅᴇᴀᴛʜ ᴄᴏᴏʀᴅs · ɴɪᴄᴋ").build());
-      gui.setItem(41, Items.of(Material.COMMAND_BLOCK).name("&6ᴄᴏᴍᴍᴀɴᴅs").lore("&7ᴛᴏɢɢʟᴇ ᴀɴʏ sᴍᴘᴜᴛɪʟs ᴄᴏᴍᴍᴀɴᴅ").build());
+      gui.setItem(41, Items.of(Material.COMMAND_BLOCK).name("&6ᴄᴏᴍᴍᴀɴᴅs").lore("&7ᴛᴏɢɢʟᴇ ᴀɴʏ ᴀᴇɢɪsᴄᴏʀᴇ ᴄᴏᴍᴍᴀɴᴅ").build());
       gui.setItem(42, Items.of(Material.DIAMOND).name("&6ᴇxᴛʀᴀ ᴛᴏɢɢʟᴇs").lore("&7ᴄᴏʙᴡᴇʙ ᴅᴇᴄᴀʏ · ꜰɪʀᴇ sᴘʀᴇᴀᴅ", "&7ᴘʜᴀɴᴛᴏᴍs · ɪɴᴠ ʀᴏʟʟʙᴀᴄᴋ ·", "&7ʜᴇᴀᴅ ᴅʀᴏᴘs · ᴇᴛᴄ").build());
       gui.setItem(43, Items.of(Material.GOLDEN_HOE).name("&6ꜰᴇᴀᴛᴜʀᴇ ʙᴀᴛᴄʜ").lore("&7ᴀꜰᴋ · ᴅᴇᴀᴛʜ ʙᴀɴ · ᴠᴏɪᴅ ᴛᴘ", "&7ᴛᴏᴛᴇᴍ ᴇꜰꜰᴇᴄᴛs · ᴀɴᴠɪʟ ꜰɪx", "&7ɴᴏ ꜰᴀʟʟɪɴɢ ʙʟᴏᴄᴋs · ᴇᴛᴄ").build());
       gui.setItem(53, Items.of(Material.HOPPER).name("&6sᴇᴀʀᴄʜ").lore("&7ᴛʏᴘᴇ ᴀ ǫᴜᴇʀʏ ɪɴ ᴄʜᴀᴛ ᴀғᴛᴇʀ ᴄʟɪᴄᴋɪɴɢ").build());
@@ -68,7 +68,7 @@ public final class Menus {
 
    public void openPage1(Player player) {
       Inventory gui = Gui.chest(new GuiHolder(GuiHolder.Menu.SETTINGS_1), 6, "              &8sᴇᴛᴛɪɴɢs");
-      gui.setItem(0, Items.of(Material.PAPER).name("&6ʜᴇʟᴘ").lore("&7ᴛᴏ ʟɪᴍɪᴛ ᴀɴ ɪᴛᴇᴍ ᴅᴏ /ɪᴛᴇᴍʟɪᴍɪᴛ <ɴᴜᴍ> ᴡʜɪʟᴇ ʜᴏʟᴅɪɴɢ ᴀɴ ɪᴛᴇᴍ", "&7ᴛᴏ sᴛᴀʀᴛ ᴀ ʀɪᴛᴜᴀʟ ᴅᴏ /ʀɪᴛᴜᴀʟ ᴡʜɪʟᴇ ʜᴏʟᴅɪɴɢ ᴀɴ ɪᴛᴇᴍ", "", "&cᴄʀᴇᴅɪᴛs: ғᴀᴋᴇᴍᴏᴏɴ", "&cᴍʏ ᴅɪsᴄᴏʀᴅ: 1ᴄᴀᴛsᴀʀᴇᴄᴏᴏʟ.").build());
+      gui.setItem(0, Items.of(Material.PAPER).name("&6ʜᴇʟᴘ").lore("&7ᴛᴏ ʟɪᴍɪᴛ ᴀɴ ɪᴛᴇᴍ ᴅᴏ /ɪᴛᴇᴍʟɪᴍɪᴛ <ɴᴜᴍ> ᴡʜɪʟᴇ ʜᴏʟᴅɪɴɢ ᴀɴ ɪᴛᴇᴍ", "&7ᴛᴏ sᴛᴀʀᴛ ᴀ ʀɪᴛᴜᴀʟ ᴅᴏ /ʀɪᴛᴜᴀʟ ᴡʜɪʟᴇ ʜᴏʟᴅɪɴɢ ᴀɴ ɪᴛᴇᴍ", "", "&cᴄʀᴇᴅɪᴛs: sʜᴀᴅᴏᴡɢᴀᴍᴇʀɪɴᴅ").build());
       gui.setItem(10, Items.of(Material.NETHERITE_INGOT).name("&6ɴᴇᴛʜᴇʀɪᴛᴇ ʙᴀɴ: " + this.on("options.neth-ban")).build());
       gui.setItem(11, Items.of(Material.NETHERITE_SWORD).name("&6ᴘᴠᴘ ʙᴀɴ: " + this.on("options.pvp-ban")).build());
       gui.setItem(12, Items.of(Material.END_CRYSTAL).name("&6ᴄʀʏsᴛᴀʟ ᴘᴠᴘ: " + this.on("options.ban-crystal-pvp")).build());
@@ -159,7 +159,7 @@ public final class Menus {
 
    public void openPage2(Player player) {
       Inventory gui = Gui.chest(new GuiHolder(GuiHolder.Menu.SETTINGS_2), 6, "              &8ᴘᴀɢᴇ 2");
-      gui.setItem(0, Items.of(Material.PAPER).name("&6ʜᴇʟᴘ").lore("&7ᴛᴏ ʟɪᴍɪᴛ ᴀɴ ɪᴛᴇᴍ ᴅᴏ /ɪᴛᴇᴍʟɪᴍɪᴛ <ɴᴜᴍ> ᴡʜɪʟᴇ ʜᴏʟᴅɪɴɢ ᴀɴ ɪᴛᴇᴍ", "&7ᴛᴏ sᴛᴀʀᴛ ᴀ ʀɪᴛᴜᴀʟ ᴅᴏ /ʀɪᴛᴜᴀʟ ᴡʜɪʟᴇ ʜᴏʟᴅɪɴɢ ᴀɴ ɪᴛᴇᴍ", "", "&cᴄʀᴇᴅɪᴛs: ғᴀᴋᴇᴍᴏᴏɴ", "&cᴍʏ ᴅɪsᴄᴏʀᴅ: 1ᴄᴀᴛsᴀʀᴇᴄᴏᴏʟ.").build());
+      gui.setItem(0, Items.of(Material.PAPER).name("&6ʜᴇʟᴘ").lore("&7ᴛᴏ ʟɪᴍɪᴛ ᴀɴ ɪᴛᴇᴍ ᴅᴏ /ɪᴛᴇᴍʟɪᴍɪᴛ <ɴᴜᴍ> ᴡʜɪʟᴇ ʜᴏʟᴅɪɴɢ ᴀɴ ɪᴛᴇᴍ", "&7ᴛᴏ sᴛᴀʀᴛ ᴀ ʀɪᴛᴜᴀʟ ᴅᴏ /ʀɪᴛᴜᴀʟ ᴡʜɪʟᴇ ʜᴏʟᴅɪɴɢ ᴀɴ ɪᴛᴇᴍ", "", "&cᴄʀᴇᴅɪᴛs: sʜᴀᴅᴏᴡɢᴀᴍᴇʀɪɴᴅ").build());
       Items var10002 = Items.of(Material.TRIDENT).name("&6ʟᴜɴɢᴇ sᴡᴀᴘ ᴄᴏᴏʟᴅᴏᴡɴ");
       String[] var10003 = new String[4];
       Settings var10006 = this.s();
@@ -239,7 +239,7 @@ public final class Menus {
 
    public void openPage3(Player player) {
       Inventory gui = Gui.chest(new GuiHolder(GuiHolder.Menu.SETTINGS_3), 6, "              &8ᴘᴀɢᴇ 3");
-      gui.setItem(0, Items.of(Material.PAPER).name("&6ʜᴇʟᴘ").lore("&7sʏsᴛᴇᴍs & sᴜʙ-ᴍᴇɴᴜs", "&7ᴄʟɪᴄᴋ ᴀɴʏ ɪᴄᴏɴ ᴛᴏ ᴏᴘᴇɴ ɪᴛs sᴇᴛᴛɪɴɢs", "", "&cᴄʀᴇᴅɪᴛs: ғᴀᴋᴇᴍᴏᴏɴ").build());
+      gui.setItem(0, Items.of(Material.PAPER).name("&6ʜᴇʟᴘ").lore("&7sʏsᴛᴇᴍs & sᴜʙ-ᴍᴇɴᴜs", "&7ᴄʟɪᴄᴋ ᴀɴʏ ɪᴄᴏɴ ᴛᴏ ᴏᴘᴇɴ ɪᴛs sᴇᴛᴛɪɴɢs", "", "&cᴄʀᴇᴅɪᴛs: sʜᴀᴅᴏᴡɢᴀᴍᴇʀɪɴᴅ").build());
       Items var10002 = Items.of(Material.COMPASS).name("&6ᴄᴏᴍʙᴀᴛ");
       String[] var10003 = new String[5];
       Settings var10006 = this.s();
@@ -253,8 +253,8 @@ public final class Menus {
       gui.setItem(12, Items.of(Material.GOLDEN_APPLE).name("&6ɢᴏʟᴅᴇɴ ʜᴇᴀᴅs").lore("&7ᴇɴᴀʙʟᴇᴅ: " + this.on("golden-heads.enabled"), "", "&a▐&7▌ ʟᴍʙ ᴛᴏ ᴏᴘᴇɴ").build());
       gui.setItem(13, Items.of(Material.CHEST).name("&6ᴋɪᴛs").lore("&7ᴀᴄᴛɪᴠᴇ: &6" + this.plugin.kits().all().size(), "", "&a▐&7▌ ʟᴍʙ ᴛᴏ ᴏᴘᴇɴ").build());
       gui.setItem(14, Items.of(Material.CRAFTING_TABLE).name("&6ᴄᴜsᴛᴏᴍ ʀᴇᴄɪᴘᴇs").lore("&7ᴀᴄᴛɪᴠᴇ: &6" + this.plugin.recipes().all().size(), "", "&a▐&7▌ ʟᴍʙ ᴛᴏ ᴏᴘᴇɴ").build());
-      gui.setItem(15, Items.of(Material.ANVIL).name("&6ᴀɴᴠɪʟ ʀᴇᴄɪᴘᴇs").lore("&7ᴀᴄᴛɪᴠᴇ: &6" + this.plugin.anvilRecipes().all().size(), "&7ᴜsᴇ &6/sᴍᴘᴜᴛɪʟs ᴀɴᴠɪʟ <ɴᴀᴍᴇ>").build());
-      gui.setItem(16, Items.of(Material.FURNACE).name("&6sᴍᴇʟᴛ ʀᴇᴄɪᴘᴇs").lore("&7ᴀᴄᴛɪᴠᴇ: &6" + this.plugin.recipes().allSmelt().size(), "&7ᴜsᴇ &6/sᴍᴘᴜᴛɪʟs sᴍᴇʟᴛ <ɴᴀᴍᴇ>").build());
+      gui.setItem(15, Items.of(Material.ANVIL).name("&6ᴀɴᴠɪʟ ʀᴇᴄɪᴘᴇs").lore("&7ᴀᴄᴛɪᴠᴇ: &6" + this.plugin.anvilRecipes().all().size(), "&7ᴜsᴇ &6/ᴀᴇɢɪsᴄᴏʀᴇ ᴀɴᴠɪʟ <ɴᴀᴍᴇ> <1sᴛ> <2ɴᴅ> [ᴄᴏsᴛ]").build());
+      gui.setItem(16, Items.of(Material.FURNACE).name("&6sᴍᴇʟᴛ ʀᴇᴄɪᴘᴇs").lore("&7ᴀᴄᴛɪᴠᴇ: &6" + this.plugin.recipes().allSmelt().size(), "&7ᴜsᴇ &6/ᴀᴇɢɪsᴄᴏʀᴇ sᴍᴇʟᴛ <ɴᴀᴍᴇ> <ɪɴᴘᴜᴛ> [xᴘ] [ᴛɪᴄᴋs]").build());
       gui.setItem(19, Items.of(Material.SPYGLASS).name("&6ᴍᴏᴅ ʙʟᴏᴄᴋᴇʀ").lore("&7ᴇɴᴀʙʟᴇᴅ: " + this.on("mod-blocker.enabled"), "&7ᴄᴀᴛᴀʟᴏɢ: &6" + this.plugin.modCatalog().all().size() + " ᴍᴏᴅs", "", "&a▐&7▌ ʟᴍʙ ᴛᴏ ᴏᴘᴇɴ").build());
       gui.setItem(20, Items.of(Material.IRON_BARS).name("&6ᴀɴᴛɪ-ᴄʜᴇᴀᴛ").lore("&7ᴀɴᴛɪ ᴀʟᴛ: " + this.on("new-features.anti-alt"), "&7ᴀɴᴛɪ ᴠᴘɴ: " + this.on("new-features.anti-vpn"), "", "&a▐&7▌ ʟᴍʙ ᴛᴏ ᴏᴘᴇɴ").build());
       gui.setItem(21, Items.of(Material.NETHERITE_INGOT).name("&6ɴᴇᴛʜᴇʀɪᴛᴇ ʙᴀɴ").lore("&7ᴇɴᴀʙʟᴇᴅ: " + this.on("options.neth-ban"), "", "&a▐&7▌ ʟᴍʙ ᴛᴏ ᴏᴘᴇɴ").build());
@@ -292,7 +292,7 @@ public final class Menus {
       var10003[3] = "&a▐&7▌ ʟᴍʙ ᴛᴏ ᴛᴏɢɢʟᴇ";
       gui.setItem(33, var10002.lore(var10003).build());
       gui.setItem(34, Items.of(Material.STRING).name("&6/sᴛʀɪɴɢ").lore("&7ᴀʟʟᴏᴡ /sᴛʀɪɴɢ: " + this.on("options.allow-string-command"), "", "&a▐&7▌ ʟᴍʙ ᴛᴏ ᴛᴏɢɢʟᴇ").build());
-      gui.setItem(38, Items.of(Material.COMMAND_BLOCK).name("&6ᴄᴏᴍᴍᴀɴᴅs").lore("&7ᴛᴏɢɢʟᴇ ᴇᴠᴇʀʏ sᴍᴘᴜᴛɪʟs ᴄᴏᴍᴍᴀɴᴅ", "&7ᴇɴᴀʙʟᴇᴅ / ᴅɪsᴀʙʟᴇᴅ", "", "&a▐&7▌ ʟᴍʙ ᴛᴏ ᴏᴘᴇɴ").build());
+      gui.setItem(38, Items.of(Material.COMMAND_BLOCK).name("&6ᴄᴏᴍᴍᴀɴᴅs").lore("&7ᴛᴏɢɢʟᴇ ᴇᴠᴇʀʏ ᴀᴇɢɪsᴄᴏʀᴇ ᴄᴏᴍᴍᴀɴᴅ", "&7ᴇɴᴀʙʟᴇᴅ / ᴅɪsᴀʙʟᴇᴅ", "", "&a▐&7▌ ʟᴍʙ ᴛᴏ ᴏᴘᴇɴ").build());
       gui.setItem(40, Items.of(Material.LEAD).name("&6ᴜᴛɪʟɪᴛɪᴇs").lore("&7ʀᴇᴘᴀɪʀ ᴄᴅ, ғʟʏ sᴘᴇᴇᴅ, ᴍᴏᴛᴅ,", "&7ᴅᴇᴀᴛʜ ᴄᴏᴏʀᴅs, ɴɪᴄᴋ ᴍᴀx ʟᴇɴ", "", "&a▐&7▌ ʟᴍʙ ᴛᴏ ᴏᴘᴇɴ").build());
       gui.setItem(42, Items.of(Material.DIAMOND_PICKAXE).name("&6ᴛʀᴇᴇ & ᴠᴇɪɴ ᴍɪɴᴇʀ").lore("&7ᴛʀᴇᴇ: " + this.on("tree-miner.enabled"), "&7ᴠᴇɪɴ: " + this.on("vein-miner.enabled"), "&7ʙʀᴇᴡɪɴɢ: " + this.on("brewing-recipes.enabled"), "", "&a▐&7▌ ʟᴍʙ ᴛᴏ ᴏᴘᴇɴ").build());
       gui.setItem(48, Items.of(Material.SPECTRAL_ARROW).name("&6ʟᴀꜱᴛ ᴘᴀɢᴇ").build());
@@ -438,7 +438,7 @@ public final class Menus {
       int var12 = this.plugin.modCatalog().all().size();
       var10003[0] = "&7ᴇɴᴛʀɪᴇs: &6" + var12;
       var10003[1] = "&7ᴇᴅɪᴛ &6cheats.yml";
-      var10003[2] = "&7ᴛʜᴇɴ &6/sᴍᴘᴜᴛɪʟs ʀᴇʟᴏᴀᴅ";
+      var10003[2] = "&7ᴛʜᴇɴ &6/ᴀᴇɢɪsᴄᴏʀᴇ ʀᴇʟᴏᴀᴅ";
       gui.setItem(12, var10002.lore(var10003).build());
       var10002 = Items.of(Material.PAPER).name("&6ᴋɪᴄᴋ ᴍᴇssᴀɢᴇ");
       var10003 = new String[3];
@@ -616,7 +616,7 @@ public final class Menus {
 
    public void openCommands(Player player) {
       Inventory gui = Gui.chest(new GuiHolder(GuiHolder.Menu.COMMANDS), 6, "            &8ᴄᴏᴍᴍᴀɴᴅs");
-      gui.setItem(4, Items.of(Material.PAPER).name("&6ᴇᴠᴇʀʏ sᴍᴘᴜᴛɪʟs ᴄᴏᴍᴍᴀɴᴅ").lore("&7ᴛᴏɢɢʟᴇ ᴇᴀᴄʜ ᴄᴏᴍᴍᴀɴᴅ ᴏɴ/ᴏғғ", "&7ᴀᴅᴍɪɴs ᴀʟᴡᴀʏs ʙʏᴘᴀss ᴅɪsᴀʙʟᴇᴅ ᴄᴏᴍᴍᴀɴᴅs").build());
+      gui.setItem(4, Items.of(Material.PAPER).name("&6ᴇᴠᴇʀʏ ᴀᴇɢɪsᴄᴏʀᴇ ᴄᴏᴍᴍᴀɴᴅ").lore("&7ᴛᴏɢɢʟᴇ ᴇᴀᴄʜ ᴄᴏᴍᴍᴀɴᴅ ᴏɴ/ᴏғғ", "&7ᴀᴅᴍɪɴs ᴀʟᴡᴀʏs ʙʏᴘᴀss ᴅɪsᴀʙʟᴇᴅ ᴄᴏᴍᴍᴀɴᴅs").build());
       int[] contentSlots = new int[]{10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
 
       for(int i = 0; i < COMMAND_ICONS.length && i < contentSlots.length; ++i) {
@@ -722,7 +722,7 @@ public final class Menus {
       var10003[2] = "&a▌&7▌ ʟᴍʙ +1";
       var10003[3] = "&7▌&a▌ ʀᴍʙ -1";
       gui.setItem(15, var10002.lore(var10003).build());
-      gui.setItem(16, Items.of(Material.COMMAND_BLOCK).name("&6ᴄᴏᴍᴍᴀɴᴅs").lore("&7ᴛᴏɢɢʟᴇ ᴇᴀᴄʜ sᴍᴘᴜᴛɪʟs ᴄᴏᴍᴍᴀɴᴅ", "", "&a▌&7▌ ʟᴍʙ ᴛᴏ ᴏᴘᴇɴ").build());
+      gui.setItem(16, Items.of(Material.COMMAND_BLOCK).name("&6ᴄᴏᴍᴍᴀɴᴅs").lore("&7ᴛᴏɢɢʟᴇ ᴇᴀᴄʜ ᴀᴇɢɪsᴄᴏʀᴇ ᴄᴏᴍᴍᴀɴᴅ", "", "&a▌&7▌ ʟᴍʙ ᴛᴏ ᴏᴘᴇɴ").build());
       gui.setItem(22, Items.of(Material.BARRIER).name("&6ʙᴀᴄᴋ").build());
       Gui.border(gui, Material.LIME_STAINED_GLASS_PANE, Material.GRAY_STAINED_GLASS_PANE, Material.GRAY_STAINED_GLASS_PANE);
       player.openInventory(gui);
@@ -960,7 +960,7 @@ public final class Menus {
 
       int last = rows * 9 - 1;
       if (player.hasPermission("aegiscore.admin")) {
-         gui.setItem(last - 1, Items.of(Material.LIME_DYE).name("&aᴄʀᴇᴀᴛᴇ ʀᴇᴄɪᴘᴇ").lore("&7ᴜsᴇ &6/ꜱᴍᴘᴜᴛɪʟs ʀᴇᴄɪᴘᴇ <ɴᴀᴍᴇ>").build());
+         gui.setItem(last - 1, Items.of(Material.LIME_DYE).name("&aᴄʀᴇᴀᴛᴇ ʀᴇᴄɪᴘᴇ").lore("&7ᴜsᴇ &6/ᴀᴇɢɪsᴄᴏʀᴇ ʀᴇᴄɪᴘᴇ <ɴᴀᴍᴇ>").build());
       }
 
       gui.setItem(last, Items.of(Material.BARRIER).name("&6ʙᴀᴄᴋ").build());

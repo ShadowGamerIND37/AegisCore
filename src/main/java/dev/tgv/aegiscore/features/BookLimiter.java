@@ -25,8 +25,8 @@ public final class BookLimiter implements Listener {
    @EventHandler
    public void onEditBook(PlayerEditBookEvent event) {
       if (this.plugin.settings().bool("book-limit.enabled")) {
-         int maxPages = this.plugin.settings().getInt("book-limit.max-book-pages");
-         int maxChars = this.plugin.settings().getInt("book-limit.max-page-length");
+         int maxPages = Math.max(0, this.plugin.settings().getInt("book-limit.max-book-pages"));
+         int maxChars = Math.max(0, this.plugin.settings().getInt("book-limit.max-page-length"));
          BookMeta meta = event.getNewBookMeta();
          List<Component> pages = meta.pages();
          boolean modified = false;
@@ -58,8 +58,8 @@ public final class BookLimiter implements Listener {
 
    public void sweep() {
       if (this.plugin.settings().bool("book-limit.enabled")) {
-         int maxPages = this.plugin.settings().getInt("book-limit.max-book-pages");
-         int maxChars = this.plugin.settings().getInt("book-limit.max-page-length");
+         int maxPages = Math.max(0, this.plugin.settings().getInt("book-limit.max-book-pages"));
+         int maxChars = Math.max(0, this.plugin.settings().getInt("book-limit.max-page-length"));
 
          for(Player player : this.plugin.getServer().getOnlinePlayers()) {
             for(ItemStack item : player.getInventory().getContents()) {

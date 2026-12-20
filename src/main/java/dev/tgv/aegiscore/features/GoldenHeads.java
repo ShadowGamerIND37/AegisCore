@@ -8,6 +8,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -86,7 +87,7 @@ public final class GoldenHeads implements Listener {
 
    @EventHandler
    public void onEat(PlayerInteractEvent event) {
-      if (this.plugin.settings().bool("golden-heads.enabled")) {
+      if (this.systemOn()) {
          if (event.getHand() == EquipmentSlot.HAND) {
             if (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK) {
                ItemStack item = event.getItem();
@@ -94,7 +95,8 @@ public final class GoldenHeads implements Listener {
                   event.setCancelled(true);
                   Player player = event.getPlayer();
                   double hearts = (double)this.plugin.settings().getInt("golden-heads.heal-hearts");
-                  double maxHealth = player.getAttribute(Attribute.MAX_HEALTH).getValue();
+                  AttributeInstance attr = player.getAttribute(Attribute.MAX_HEALTH);
+                  double maxHealth = attr != null ? attr.getValue() : 20.0;
                   player.setHealth(Math.min(maxHealth, player.getHealth() + hearts * (double)2.0F));
                   player.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 2400, 0));
                   player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 1));

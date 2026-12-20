@@ -51,14 +51,23 @@ public final class CombatManager {
       if (!attacker.equals(victim)) {
          if (this.plugin.settings().bool("combat.enabled")) {
             int timer = Math.max(1, this.plugin.settings().getInt("combat.timer"));
-            boolean attackerFresh = !this.isTagged(attacker);
-            if (attackerFresh) {
-               victim.sendMessage(Text.c("&cCombatLog &7- &cYou have been combat tagged, do not log out!"));
-               attacker.sendMessage(Text.c("&cCombatLog &7- &cYou have tagged " + victim.getName() + ", do not log out!"));
+            boolean tagAttacker = !attacker.hasPermission("aegiscore.bypass.combat");
+            boolean tagVictim = !victim.hasPermission("aegiscore.bypass.combat");
+            if (tagAttacker) {
+               if (!this.isTagged(attacker)) {
+                  attacker.sendMessage(Text.c("&cCombatLog &7- &cYou have tagged " + victim.getName() + ", do not log out!"));
+               }
+
+               this.tagged.put(attacker.getUniqueId(), timer);
             }
 
-            this.tagged.put(attacker.getUniqueId(), timer);
-            this.tagged.put(victim.getUniqueId(), timer);
+            if (tagVictim) {
+               if (!this.isTagged(victim)) {
+                  victim.sendMessage(Text.c("&cCombatLog &7- &cYou have been combat tagged, do not log out!"));
+               }
+
+               this.tagged.put(victim.getUniqueId(), timer);
+            }
          }
       }
    }

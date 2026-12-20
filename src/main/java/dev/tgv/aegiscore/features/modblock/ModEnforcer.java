@@ -41,7 +41,11 @@ public final class ModEnforcer {
                   String modsList = String.join(", ", flaggedNames);
                   Bukkit.getScheduler().runTask(this.plugin, () -> {
                      for(String template : commands) {
-                        String rendered = template.replace("%player%", player.getName()).replace("%mods%", modsList).replace("%mod%", def.displayName);
+                        String rendered = template.replace("%player%", player.getName()).replace("%mods%", modsList).replace("%mod%", def.displayName).trim();
+                        if (rendered.startsWith("/")) {
+                           rendered = rendered.substring(1);
+                        }
+
                         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), rendered);
                      }
 

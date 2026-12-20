@@ -4,8 +4,8 @@ import dev.tgv.aegiscore.config.Settings;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarFlag;
 import org.bukkit.boss.BarStyle;
@@ -49,6 +49,6 @@ public final class BossBars {
    }
 
    private static String legacy(String s) {
-      return ChatColor.translateAlternateColorCodes('&', s);
+      return LegacyComponentSerializer.legacySection().serialize(Text.c(s));
    }
 }
