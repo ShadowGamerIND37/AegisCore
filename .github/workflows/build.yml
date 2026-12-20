@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -20,18 +20,53 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
           cache: maven
 
       - name: Build plugin with Maven
-        run: mvn -B -DskipTests clean package
+        run: |
+          set -o pipefail
+          if ! mvn -B -DskipTests clean package 2>&1 | tee mvn.log; then
+            ERRORS=$(grep -E '^\[ERROR\]' mvn.log | head -n 120 | sed ':a;N;$!ba;s/\n/%0A/g' | cut -c1-8000)
+            if [ -z "$ERRORS" ]; then
+              ERRORS=$(tail -n 60 mvn.log | sed ':a;N;$!ba;s/\n/%0A/g' | cut -c1-8000)
+            fi
+            echo "::error title=Maven Build Failed::${ERRORS}"
+            exit 1
+          fi
 
-      - name: Upload AegisCore JAR
+      - name: Inspect built JAR
+        run: |
+          JAR=$(ls target/AegisCore-*.jar | head -n1)
+          echo "Built: $JAR"
+          ls -lh "$JAR"
+          unzip -p "$JAR" plugin.yml
+          echo "---"
+          unzip -p "$JAR" META-INF/maven/dev.tgv/aegiscore/pom.properties
+
+      - name: Upload AegisCore JAR artifact
         uses: actions/upload-artifact@v4
         with:
           name: AegisCore-jar
           path: target/AegisCore-*.jar
           if-no-files-found: error
+
+      - name: Publish GitHub Release asset
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.0"
+          JAR=$(ls target/AegisCore-*.jar | head -n1)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$JAR" --clobber
+          else
+            gh release create "$TAG" "$JAR" \
+              --target "${{ github.sha }}" \
+              --title "AegisCore ${TAG}" \
+              --notes "Built by GitHub Actions from commit ${{ github.sha }} (run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})." \
+              --latest=false
+          fi
