@@ -97,8 +97,8 @@ public final class KitManager {
       this.yaml.set("cooldowns", (Object)null);
 
       for(Map.Entry<UUID, Map<String, Long>> e : this.cooldowns.entrySet()) {
-         for(Map.Entry<String, Long> k : ((Map)e.getValue()).entrySet()) {
-            this.yaml.set("cooldowns." + String.valueOf(e.getKey()) + "." + (String)k.getKey(), k.getValue());
+         for(Map.Entry<String, Long> k : e.getValue().entrySet()) {
+            this.yaml.set("cooldowns." + String.valueOf(e.getKey()) + "." + k.getKey(), k.getValue());
          }
       }
 

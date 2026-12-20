@@ -942,8 +942,8 @@ public final class GuiListener implements Listener {
                return;
             }
 
-            boolean now = this.plugin.settings().toggle("options.health-indicator");
-            this.plugin.serverRules().applyHealthIndicator(now);
+            boolean healthNow = this.plugin.settings().toggle("options.health-indicator");
+            this.plugin.serverRules().applyHealthIndicator(healthNow);
             break;
          case 25:
             if (!this.left(c)) {

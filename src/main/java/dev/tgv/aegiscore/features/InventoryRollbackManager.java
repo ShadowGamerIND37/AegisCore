@@ -40,8 +40,14 @@ public final class InventoryRollbackManager {
                ConfigurationSection sec = this.yaml.getConfigurationSection("snapshots." + uuidStr);
                if (sec != null) {
                   sec.getKeys(false).stream().sorted().forEach((idx) -> {
-                     List<ItemStack> contents = sec.getList(idx);
-                     if (contents != null) {
+                     List<?> raw = sec.getList(idx);
+                     if (raw != null) {
+                        List<ItemStack> contents = new ArrayList<>();
+
+                        for(Object o : raw) {
+                           contents.add(o instanceof ItemStack is ? is : null);
+                        }
+
                         deque.addLast(contents);
                      }
 
@@ -61,7 +67,7 @@ public final class InventoryRollbackManager {
       for(Map.Entry<UUID, Deque<List<ItemStack>>> e : this.snapshots.entrySet()) {
          int i = 0;
 
-         for(List<ItemStack> snap : (Deque)e.getValue()) {
+         for(List<ItemStack> snap : e.getValue()) {
             this.yaml.set("snapshots." + String.valueOf(e.getKey()) + "." + i, snap);
             ++i;
          }

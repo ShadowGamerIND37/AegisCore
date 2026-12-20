@@ -51,7 +51,7 @@ public final class HomeManager {
 
    public List<String> list(Player p) {
       ConfigurationSection sec = this.yaml.getConfigurationSection("homes." + String.valueOf(p.getUniqueId()));
-      return (List<String>)(sec == null ? List.of() : new ArrayList(sec.getKeys(false)));
+      return sec == null ? List.of() : new ArrayList<>(sec.getKeys(false));
    }
 
    public boolean set(Player p, String name) {

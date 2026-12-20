@@ -35,7 +35,7 @@ public final class RecipeManager {
 
       this.yaml = YamlConfiguration.loadConfiguration(this.file);
 
-      for(String name : new ArrayList(this.recipes.keySet())) {
+      for(String name : new ArrayList<>(this.recipes.keySet())) {
          this.plugin.getServer().removeRecipe(this.key(name));
       }
 
@@ -68,7 +68,7 @@ public final class RecipeManager {
          }
       }
 
-      for(String name : new ArrayList(this.smelts.keySet())) {
+      for(String name : new ArrayList<>(this.smelts.keySet())) {
          this.plugin.getServer().removeRecipe(this.smeltKey(name));
       }
 
