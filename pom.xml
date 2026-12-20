@@ -107,7 +107,7 @@
                                     <goal>build-classpath</goal>
                                 </goals>
                                 <configuration>
-                                    <excludeScope>test</excludeScope>
+                                    <includeScope>compile</includeScope>
                                     <outputFile>${project.build.directory}/obf-classpath.txt</outputFile>
                                 </configuration>
                             </execution>
