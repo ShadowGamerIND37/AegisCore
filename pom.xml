@@ -84,4 +84,64 @@
             </resource>
         </resources>
     </build>
+
+    <profiles>
+        <profile>
+            <id>obfuscate</id>
+            <activation>
+                <file>
+                    <exists>tools/aegis-obfuscator/target/aegis-obfuscator.jar</exists>
+                </file>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <version>3.8.1</version>
+                        <executions>
+                            <execution>
+                                <id>write-obf-classpath</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>build-classpath</goal>
+                                </goals>
+                                <configuration>
+                                    <includeScope>compile</includeScope>
+                                    <outputFile>${project.build.directory}/obf-classpath.txt</outputFile>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.6.4</version>
+                        <executions>
+                            <execution>
+                                <id>obfuscate-plugin-jar</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>${java.home}/bin/java</executable>
+                                    <arguments>
+                                        <argument>-jar</argument>
+                                        <argument>${project.basedir}/tools/aegis-obfuscator/target/aegis-obfuscator.jar</argument>
+                                        <argument>--in</argument>
+                                        <argument>${project.build.directory}/AegisCore-${project.version}.jar</argument>
+                                        <argument>--out</argument>
+                                        <argument>${project.build.directory}/AegisCore-obf-${project.version}.jar</argument>
+                                        <argument>--cp-file</argument>
+                                        <argument>${project.build.directory}/obf-classpath.txt</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
