@@ -1,0 +1,4 @@
+# Kits are managed through the in-game GUI (/kit) or /kit create <name>.
+# You normally do not need to edit this file by hand.
+kits: {}
+cooldowns: {}

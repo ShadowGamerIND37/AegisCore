@@ -1,0 +1,590 @@
+# CHEAT category mods.
+#
+# Category colour: red. These are ghost clients and outright cheats.
+# Per-mod punishments include %mods% so the kick message lists every
+# detected mod. Mods without their own punishments: list use
+# default-punishments from config.yml.
+
+mods:
+
+  meteor:
+    display-name: "Meteor Client"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys:
+          - "text.meteor-client.title"
+          - "text.meteor-client.gui.title"
+          - "key.meteor-client.open-gui"
+          - "key.meteor-client.open-commands"
+          - "modules.meteor-client.speed"
+      - source: KEYBIND
+        keys:
+          - "meteor.key.open-commands"
+      - source: METEOR_VARIANT
+        keys: ["key.meteor-client.open-gui"]
+    punish: true
+    punishments:
+      - "kick %player% &cUse of a disallowed client is forbidden. Detected: %mods%"
+
+  meteor-plus:
+    display-name: "Meteor Plus"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["item.meteorplus.logo", "item.meteorplus.logo_mods"]
+    punish: true
+
+  meteor-additions:
+    display-name: "Meteor Additions"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["meteor-additions.error", "meteor-additions.presets"]
+    punish: true
+
+  meteorist:
+    display-name: "Meteorist"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["modmenu.descriptionTranslation.meteorist"]
+    punish: true
+
+  wurst:
+    display-name: "Wurst Client"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys:
+          - "gui.wurst.title.mainmenu"
+          - "key.wurst.windchargekey"
+      - source: KEYBIND
+        keys:
+          - "key.wurst.zoom"
+      - source: CHANNEL
+        matches: ["^wurst:", "^wurstclient:"]
+    punish: true
+    punishments:
+      - "kick %player% &cUse of a disallowed client is forbidden. Detected: %mods%"
+
+  impact:
+    display-name: "Impact Client"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["impact.gui.click.title"]
+      - source: BRAND
+        matches: ["(?i)^impact"]
+    punish: true
+
+  liquidbounce:
+    display-name: "LiquidBounce"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys:
+          - "liquidbounce.gui.title"
+          - "liquidbounce.tab.main"
+          - "liquidbounce.generic.enabled"
+          - "liquidbounce.command.tps.description"
+      - source: BRAND
+        matches: ["(?i)liquidbounce"]
+    punish: true
+    punishments:
+      - "kick %player% &cUse of a disallowed client is forbidden. Detected: %mods%"
+
+  sigma:
+    display-name: "Sigma Client"
+    category: CHEAT
+    signals:
+      - source: BRAND
+        matches: ["(?i)^sigma"]
+    punish: true
+
+  vape:
+    display-name: "Vape"
+    category: CHEAT
+    signals:
+      - source: BRAND
+        matches: ["(?i)^vape"]
+    punish: true
+
+  doomsday:
+    display-name: "Doomsday Client"
+    category: CHEAT
+    signals:
+      - source: BRAND
+        matches: ["(?i)doomsday"]
+    punish: true
+
+  rusherhack:
+    display-name: "RusherHack"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["rusherhack.gui.title"]
+      - source: BRAND
+        matches: ["(?i)rusher"]
+    punish: true
+
+  aristois:
+    display-name: "Aristois"
+    category: CHEAT
+    signals:
+      - source: BRAND
+        matches: ["(?i)aristois"]
+    punish: true
+
+  inertia:
+    display-name: "Inertia Client"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["inertia.hud.title"]
+      - source: BRAND
+        matches: ["(?i)^inertia"]
+    punish: true
+
+  salhack:
+    display-name: "SalHack"
+    category: CHEAT
+    signals:
+      - source: BRAND
+        matches: ["(?i)salhack"]
+    punish: true
+
+  konas:
+    display-name: "Konas Client"
+    category: CHEAT
+    signals:
+      - source: BRAND
+        matches: ["(?i)^konas"]
+    punish: true
+
+  rise:
+    display-name: "Rise Client"
+    category: CHEAT
+    signals:
+      - source: BRAND
+        matches: ["(?i)^rise(?:client)?$"]
+    punish: true
+
+  ethanol:
+    display-name: "Ethanol Backdoor"
+    category: CHEAT
+    signals:
+      - source: KEYBIND
+        keys: ["Ethanol"]
+    punish: true
+
+  jex:
+    display-name: "Jex Client"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["jex.name"]
+    punish: true
+
+  thunderhack:
+    display-name: "ThunderHack"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["descriptions.client.clickgui"]
+      - source: BRAND
+        matches: ["(?i)thunderhack"]
+    punish: true
+
+  paradise-client:
+    display-name: "ParadiseClient"
+    category: CHEAT
+    signals:
+      - source: KEYBIND
+        keys: ["Open paradise command"]
+    punish: true
+
+  xynis:
+    display-name: "Xynis"
+    category: CHEAT
+    signals:
+      - source: KEYBIND
+        keys: ["key.xynis.gui"]
+    punish: true
+
+  lumina:
+    display-name: "Lumina Client"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.lumina.open_click_gui"]
+    punish: true
+
+  hypnotic:
+    display-name: "Hypnotic Client"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.hypnotic-client.open-click-gui"]
+    punish: true
+
+  glazed:
+    display-name: "Glazed Client"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.glazed.activate-key"]
+    punish: true
+
+  wave-client:
+    display-name: "Wave Client"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.category.wave-client.wave-client"]
+    punish: true
+
+  cheatutils:
+    display-name: "CheatUtils"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys:
+          - "category.zergatul.cheatutils"
+          - "key.category.cheatutils.common"
+    punish: true
+
+  clientspoof:
+    display-name: "Client Spoofer"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["clientspoofer.options.title"]
+    punish: true
+
+  custom-client-brand:
+    display-name: "Custom Client Brand"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys:
+          - "text.autoconfig.customclientbrand.title"
+          - "text.autoconfig.customclientbrand.option.customBrand"
+    punish: true
+
+  rebrand:
+    display-name: "Rebrand"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["text.autoconfig.rebrand.title"]
+    punish: true
+
+  mini-hacks:
+    display-name: "Mini Hacks"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["gui.hacksfab.hack.button_one_shot"]
+    punish: true
+
+  hcscr:
+    display-name: "HcScr"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.category.hcscr.root"]
+    punish: true
+
+  madxray:
+    display-name: "MadXray"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.categories.madxray"]
+    punish: true
+
+  kenzo-hack:
+    display-name: "Kenzo Hack Client"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys:
+          - "effect.hack_client_mod.landinghack"
+          - "key.hack_client_mod.myhackkey"
+    punish: true
+
+  xray:
+    display-name: "X-Ray"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys:
+          - "xray.config.toggle"
+          - "xray.config.open"
+          - "xray.single.cancel"
+          - "xray.gui.add_blocks"
+      - source: KEYBIND
+        keys:
+          - "key.raax.toggle_xray"
+    punish: true
+
+  x13-xray:
+    display-name: "X13 X-Ray"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["x13.mod.xray"]
+    punish: true
+
+  speedhack:
+    display-name: "SpeedHack"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.speedhack.decrease"]
+    punish: true
+
+  wallhack:
+    display-name: "WallHack"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.categories.wallhack"]
+    punish: true
+
+  pingbypass:
+    display-name: "PingBypass"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["pingbypass.key.open"]
+    punish: true
+
+  teleporthack:
+    display-name: "TeleportHack"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["tph.key.activate"]
+    punish: true
+
+  autoclicker:
+    display-name: "AutoClicker"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys:
+          - "autoclicker-fabric.hud.holding"
+          - "key.autoclicker-rinf.toggleacf"
+    punish: true
+
+  autoattack:
+    display-name: "AutoAttack"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys:
+          - "key.autoattack.afkAttack"
+          - "key.category.minecraft.autoattack"
+          - "text.autoconfig.simple_auto_attack.title"
+      - source: KEYBIND
+        keys:
+          - "key.autoattack.auto_attack_toggle"
+    punish: true
+
+  auto-shield-breaker:
+    display-name: "Auto Shield Breaker"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["mod.autoshieldbreaker.name"]
+      - source: KEYBIND
+        keys: ["key.shieldbreaker.open_gui"]
+    punish: true
+
+  chest-esp:
+    display-name: "ChestESP"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.chestesp.toggle"]
+    punish: true
+
+  chest-finder:
+    display-name: "Chest Finder"
+    category: CHEAT
+    signals:
+      - source: KEYBIND
+        keys: ["key.chestfinder.gui"]
+    punish: true
+
+  player-esp:
+    display-name: "PlayerESP"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["category.playeresp.main"]
+    punish: true
+
+  spawn-radar:
+    display-name: "Spawn Radar"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.category.spawn_radar.title"]
+    punish: true
+
+  omniscience:
+    display-name: "Omniscience (Invisibility Revealer)"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.category.omniscience"]
+    punish: true
+
+  hitrange:
+    display-name: "HitRange"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.category.hitrange.key"]
+    punish: true
+
+  catlean:
+    display-name: "CatLean"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["gui.version.no", "gui.discord.no"]
+    punish: true
+
+  fire-client:
+    display-name: "Fire Client"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.category.fireclient"]
+    punish: true
+
+  killaura:
+    display-name: "Killaura (generic)"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.killaura", "gui.killaura.cooldown"]
+    punish: true
+
+  brand-spoofer:
+    display-name: "Brand Spoofer"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.antispoof.translate"]
+    punish: true
+
+  exploit-preventer:
+    display-name: "ExploitPreventer"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys:
+          - "exploitpreventer.disclaimer.title"
+          - "exploitpreventer.disclaimer.content"
+    punish: true
+
+  crystal-core:
+    display-name: "Crystal Core"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.crystalcore.toggle"]
+    punish: true
+
+  cart-core:
+    display-name: "Cart Core"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.cartcore.crossbowcart"]
+    punish: true
+
+  combat-plus:
+    display-name: "Combat Plus"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["gamerule.category.combat-plus"]
+    punish: true
+
+  combatify:
+    display-name: "Combatify"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["text.config.combatify-general.option.autoAttackAllowed"]
+    punish: true
+
+  gavinsmod:
+    display-name: "GavinsMod"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["gavinsmod.mod.tracer.chest"]
+    punish: true
+
+  entity-outliner:
+    display-name: "Entity Outliner"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.entity-outliner.selector"]
+    punish: true
+
+  spear-core:
+    display-name: "Spear Core"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.spearcore.roll"]
+    punish: true
+
+  shield-status:
+    display-name: "Shield Status"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.category.walksy.key"]
+    punish: false
+
+  visible-shield-cd:
+    display-name: "Visible Shield Cooldown"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["config.visible_shield_cd.title"]
+    punish: true
+
+  bridging-mod:
+    display-name: "Bridging Mod"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["key.category.bridgingmod.category"]
+    punish: true
+
+  multi-key-bindings:
+    display-name: "Multi Key Bindings"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["multi.toggle.key.attack"]
+    punish: true
+
+  global-macros:
+    display-name: "Global Macros"
+    category: CHEAT
+    signals:
+      - source: TRANSLATE
+        keys: ["text.globalmacros.title"]
+    punish: true

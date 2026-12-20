@@ -1,0 +1,3 @@
+# Custom shaped recipes, managed through the in-game GUI (Page 3 -> Custom Recipes).
+# Each recipe is a 3x3 grid of ingredient materials (or empty) plus a result item.
+recipes: {}
