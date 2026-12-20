@@ -26,7 +26,19 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: Build plugin with Maven
+      - name: Build AegisObfuscator tool
+        run: |
+          set -o pipefail
+          if ! mvn -f tools/aegis-obfuscator/pom.xml -B -DskipTests clean package 2>&1 | tee obf-tool.log; then
+            ERRORS=$(grep -E '^\[ERROR\]' obf-tool.log | head -n 120 | sed ':a;N;$!ba;s/\n/%0A/g' | cut -c1-8000)
+            if [ -z "$ERRORS" ]; then
+              ERRORS=$(tail -n 60 obf-tool.log | sed ':a;N;$!ba;s/\n/%0A/g' | cut -c1-8000)
+            fi
+            echo "::error title=Obfuscator Build Failed::${ERRORS}"
+            exit 1
+          fi
+
+      - name: Build plugin (plain + obfuscated)
         run: |
           set -o pipefail
           if ! mvn -B -DskipTests clean package 2>&1 | tee mvn.log; then
@@ -38,35 +50,76 @@ jobs:
             exit 1
           fi
 
-      - name: Inspect built JAR
+      - name: Inspect and verify built JARs
         run: |
-          JAR=$(ls target/AegisCore-*.jar | head -n1)
-          echo "Built: $JAR"
-          ls -lh "$JAR"
-          unzip -p "$JAR" plugin.yml
-          echo "---"
-          unzip -p "$JAR" META-INF/maven/dev.tgv/aegiscore/pom.properties
+          set -euo pipefail
+          VERSION=$(python3 -c 'import xml.etree.ElementTree as ET; r = ET.parse("pom.xml").getroot(); ns = {"m": r.tag.split("}")[0].strip("{")}; print(r.find("m:version", ns).text)')
+          PLAIN_JAR="target/AegisCore-${VERSION}.jar"
+          OBF_JAR="target/AegisCore-obf-${VERSION}.jar"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "PLAIN_JAR=$PLAIN_JAR" >> "$GITHUB_ENV"
+          echo "OBF_JAR=$OBF_JAR" >> "$GITHUB_ENV"
 
-      - name: Upload AegisCore JAR artifact
+          test -s "$PLAIN_JAR"
+          test -s "$OBF_JAR"
+          ls -lh "$PLAIN_JAR" "$OBF_JAR"
+
+          echo "=== Plain plugin.yml ==="
+          unzip -p "$PLAIN_JAR" plugin.yml
+          echo "=== Obfuscated plugin.yml ==="
+          unzip -p "$OBF_JAR" plugin.yml
+          echo "=== Obfuscated MANIFEST.MF ==="
+          unzip -p "$OBF_JAR" META-INF/MANIFEST.MF
+          echo "=== Sample obfuscated class entries ==="
+          unzip -Z1 "$OBF_JAR" | grep '\.class$' | head -n 25
+
+          unzip -p "$OBF_JAR" META-INF/MANIFEST.MF | grep -q "X-Obfuscated-By: AegisObfuscator"
+          unzip -Z1 "$OBF_JAR" | grep -qx "dev/tgv/aegiscore/AegisCore.class"
+          if unzip -Z1 "$OBF_JAR" | grep -qx "dev/tgv/aegiscore/commands/CommandHandler.class"; then
+            echo "::error::Expected CommandHandler to be renamed in obfuscated JAR"
+            exit 1
+          fi
+          if javap -v -cp "$OBF_JAR" dev.tgv.aegiscore.AegisCore | grep -qE '^\s*(SourceFile:|LineNumberTable:)'; then
+            echo "::error::Expected SourceFile/LineNumberTable to be stripped in obfuscated JAR"
+            exit 1
+          fi
+          echo "All plain + obfuscated JAR checks passed."
+
+      - name: Upload AegisCore JAR artifacts (plain + obfuscated)
         uses: actions/upload-artifact@v7
         with:
-          name: AegisCore-jar
-          path: target/AegisCore-*.jar
+          name: AegisCore-jars
+          path: |
+            target/AegisCore-${{ env.VERSION }}.jar
+            target/AegisCore-obf-${{ env.VERSION }}.jar
           if-no-files-found: error
 
-      - name: Publish GitHub Release asset
+      - name: Publish GitHub Release (plain + obfuscated)
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.0.0"
-          JAR=$(ls target/AegisCore-*.jar | head -n1)
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$JAR" --clobber
+          set -euo pipefail
+          TAG="v${VERSION}"
+          NOTES="Built by GitHub Actions from commit ${{ github.sha }} (run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+
+          Assets:
+          - \`AegisCore-${VERSION}.jar\` — standard (non-obfuscated) build
+          - \`AegisCore-obf-${VERSION}.jar\` — obfuscated build (AegisObfuscator: encrypted strings, safe symbol remapping, XOR int constants, stripped debug metadata, bytecode verified)"
+
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            LATEST_FLAG="--latest"
           else
-            gh release create "$TAG" "$JAR" \
+            LATEST_FLAG="--latest=false"
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$PLAIN_JAR" "$OBF_JAR" --clobber
+            gh release edit "$TAG" --title "AegisCore ${TAG}" --notes "$NOTES" "$LATEST_FLAG"
+          else
+            gh release create "$TAG" "$PLAIN_JAR" "$OBF_JAR" \
               --target "${{ github.sha }}" \
               --title "AegisCore ${TAG}" \
-              --notes "Built by GitHub Actions from commit ${{ github.sha }} (run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})." \
-              --latest=false
+              --notes "$NOTES" \
+              "$LATEST_FLAG"
           fi
