@@ -1,0 +1,159 @@
+name: AegisCore
+version: 1.0.0
+main: dev.tgv.aegiscore.AegisCore
+api-version: '1.21'
+author: ShadowGamerIND
+description: "All-in-one SMP utilities: settings GUI, combat, limiters, kits, and more."
+softdepend: [packetevents]
+commands:
+  settings:
+    description: Open the SMP settings GUI.
+    permission: aegiscore.admin
+  itemlimit:
+    description: Limit the stack size of the held item. Usage /itemlimit <num>
+    usage: /itemlimit <number>
+    permission: aegiscore.admin
+  invsee:
+    description: View a player's inventory (online or offline). Usage /invsee <player>
+    usage: /invsee <player>
+    permission: aegiscore.admin
+  endersee:
+    description: View a player's ender chest. Usage /endersee <player>
+    usage: /endersee <player>
+    permission: aegiscore.admin
+  invrollback:
+    description: Restore a snapshot of a player's inventory. Usage /invrollback <player>
+    usage: /invrollback <player>
+    permission: aegiscore.admin
+  ritual:
+    description: Start a ritual with the item you are holding.
+    permission: aegiscore.admin
+  string:
+    description: Receive a stack of string (if enabled).
+  kit:
+    description: Open the kit menu, or claim a kit. Usage /kit [name]
+    usage: /kit [name]
+  combattime:
+    description: Show this server's combat-tag duration.
+    aliases: [ct]
+  aegiscore:
+    description: AegisCore admin command (reload, etc).
+    usage: /aegiscore <reload>
+    permission: aegiscore.admin
+  vanish:
+    description: Toggle staff vanish.
+    aliases: [v]
+    permission: aegiscore.admin
+  tpa:
+    description: Request a teleport to another player.
+    usage: /tpa <player>
+  tpaccept:
+    description: Accept a pending teleport request.
+    aliases: [tpyes]
+  tpdeny:
+    description: Deny a pending teleport request.
+    aliases: [tpno]
+  rtp:
+    description: Teleport to a random location.
+    aliases: [wild, randomtp]
+  back:
+    description: Return to your previous location.
+  heal:
+    description: Heal yourself, or another player. Usage /heal [player]
+    usage: /heal [player]
+  maintenance:
+    description: Toggle maintenance mode.
+    permission: aegiscore.admin
+  lootbox:
+    description: Give a loot box. /lootbox <ancient|tipped|item> <player>
+    usage: /lootbox <ancient|tipped|item> <player>
+    permission: aegiscore.admin
+  trash:
+    description: Open a one-shot trash can (close it to delete everything inside).
+  repair:
+    description: Repair the item you are holding (cooldown applies).
+  fly:
+    description: Toggle flight for yourself or another player. Usage /fly [player]
+    usage: /fly [player]
+    permission: aegiscore.admin
+  god:
+    description: Toggle god mode for yourself or another player. Usage /god [player]
+    usage: /god [player]
+    permission: aegiscore.admin
+  feed:
+    description: Refill hunger for yourself or another player.
+    usage: /feed [player]
+  ec:
+    description: Open your own ender chest.
+    aliases: [enderchest]
+  spawn:
+    description: Teleport to the server spawn.
+  broadcast:
+    description: Broadcast a message to the whole server.
+    usage: /broadcast <message>
+    aliases: [bc]
+    permission: aegiscore.admin
+  afk:
+    description: Toggle AFK status.
+  nick:
+    description: Set your display name. Use /nick off to clear.
+    usage: /nick <name|off>
+  freeze:
+    description: Freeze another player in place.
+    usage: /freeze <player>
+    permission: aegiscore.admin
+  sudo:
+    description: Make another player run a command. Usage /sudo <player> <command>
+    usage: /sudo <player> <command>
+    permission: aegiscore.admin
+  home:
+    description: Teleport to a home. Usage /home [name]
+    usage: /home [name]
+  sethome:
+    description: Set a home at your current location. Usage /sethome [name]
+    usage: /sethome [name]
+  delhome:
+    description: Delete a home. Usage /delhome <name>
+    usage: /delhome <name>
+  homes:
+    description: List your homes.
+  reply:
+    description: Reply to the last player who messaged you.
+    aliases: [r]
+  unbreakable:
+    description: Toggle unbreakable on the held item.
+    permission: aegiscore.admin
+  mute:
+    description: Toggle chat mute for a player.
+    usage: /mute <player>
+    permission: aegiscore.admin
+  banitem:
+    description: Add/remove the held item from the server's item ban list.
+    permission: aegiscore.admin
+  sit:
+    description: Sit down on your current block.
+  recipes:
+    description: List custom recipes.
+  discord:
+    description: Shows the server's Discord link.
+  store:
+    description: Shows the server's store link.
+  settickrate:
+    description: Set the server tick rate (vanilla gamerule since 1.21).
+    usage: /settickrate <rate>
+    permission: aegiscore.admin
+  pvp:
+    description: Toggle PvP for yourself (requires pvp-toggle enabled).
+permissions:
+  aegiscore.admin:
+    description: Access to AegisCore admin GUIs and commands.
+    default: op
+  aegiscore.bypass.combat:
+    description: Bypass combat tagging.
+    default: false
+  aegiscore.bypass.antialt:
+    description: Bypass the alt-account limiter.
+    default: op
+  aegiscore.vanish.see:
+    description: See vanished admins.
+    default: op
